@@ -188,7 +188,7 @@
 
     <div class="setupErr hidden" id="setupErr"></div>
     <div class="row">
-      <span class="ver">Version 5</span>
+      <span class="ver">Version 6</span>
       <button class="btn big red" id="startBtn" type="button">Liste beginnen →</button>
     </div>
   </div>
@@ -235,7 +235,7 @@
       <button class="linkBtn" id="clearSig" type="button">Unterschrift löschen</button>
     </div>
     <div class="sigWrap" id="sigWrap">
-      <div class="sigPlaceholder" id="sigPlaceholder">Hier mit dem Stift unterschreiben</div>
+      <div class="sigPlaceholder" id="sigPlaceholder">Hier mit dem Finger unterschreiben</div>
       <div class="baseline"></div>
       <canvas id="sigCanvas"></canvas>
     </div>
@@ -480,17 +480,49 @@
   function clearSig(){ strokes = []; current = null; redraw(ctx, strokes, 0, 0); updateState(); }
   $("clearSig").addEventListener("click", clearSig);
 
+  // Unterschrift zuschneiden und klein speichern: PNG für die Bildschirmanzeige,
+  // JPEG (weißer Hintergrund, max. 360 x 120 px) für PDF und Druck
+  var SIG_MAX_W = 360, SIG_MAX_H = 120;
   function exportSignature(){
     var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
     strokes.forEach(function(s){ s.pts.forEach(function(p){
       if(p.x<minX)minX=p.x; if(p.y<minY)minY=p.y; if(p.x>maxX)maxX=p.x; if(p.y>maxY)maxY=p.y; }); });
     var pd = 8; minX-=pd; minY-=pd; maxX+=pd; maxY+=pd;
-    var w = Math.max(20, maxX-minX), h = Math.max(20, maxY-minY), scale = 2;
-    var off = document.createElement("canvas");
-    off.width = Math.round(w*scale); off.height = Math.round(h*scale);
-    var oc = off.getContext("2d"); oc.setTransform(scale,0,0,scale,0,0);
-    for(var i=0;i<strokes.length;i++) drawStroke(oc, strokes[i], minX, minY);
-    return {data: off.toDataURL("image/png"), w: off.width, h: off.height};
+    var w = Math.max(20, maxX-minX), h = Math.max(20, maxY-minY);
+    var scale = Math.min(1, SIG_MAX_W / w, SIG_MAX_H / h);
+    var cw = Math.max(1, Math.round(w*scale)), ch = Math.max(1, Math.round(h*scale));
+    function render(bg){
+      var off = document.createElement("canvas"); off.width = cw; off.height = ch;
+      var oc = off.getContext("2d");
+      if(bg){ oc.fillStyle = "#ffffff"; oc.fillRect(0,0,cw,ch); }
+      oc.setTransform(scale,0,0,scale,0,0);
+      for(var i=0;i<strokes.length;i++) drawStroke(oc, strokes[i], minX, minY);
+      return off;
+    }
+    return {data: render(false).toDataURL("image/png"), jpg: render(true).toDataURL("image/jpeg", 0.7), w: cw, h: ch};
+  }
+
+  // Ältere Einträge (große Bilder) nachträglich verkleinern
+  function shrinkEntry(en){
+    return new Promise(function(resolve){
+      if(en.jpg){ resolve(false); return; }
+      var img = new Image();
+      img.onload = function(){
+        var sc = Math.min(1, SIG_MAX_W / img.width, SIG_MAX_H / img.height);
+        var cw = Math.max(1, Math.round(img.width*sc)), ch = Math.max(1, Math.round(img.height*sc));
+        var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+        var x = c.getContext("2d"); x.drawImage(img, 0, 0, cw, ch);
+        en.sig = c.toDataURL("image/png");
+        x.globalCompositeOperation = "destination-over"; x.fillStyle = "#ffffff"; x.fillRect(0,0,cw,ch);
+        en.jpg = c.toDataURL("image/jpeg", 0.7); en.sw = cw; en.sh = ch;
+        resolve(true);
+      };
+      img.onerror = function(){ resolve(false); };
+      img.src = en.sig;
+    });
+  }
+  function shrinkAll(){
+    return Promise.all(state.entries.map(shrinkEntry)).then(function(r){ if(r.some(Boolean)) save(); });
   }
 
   /* ---------- Prüfung & Weiter ---------- */
@@ -520,7 +552,7 @@
     if(nextBtn.disabled) return;
     var name = nameInput.value.trim().replace(/\s+/g," ");
     var sig = exportSignature(), now = new Date();
-    state.entries.push({ gender:gender, title:acadTitle, name:name, sig:sig.data, sw:sig.w, sh:sig.h,
+    state.entries.push({ gender:gender, title:acadTitle, name:name, sig:sig.data, jpg:sig.jpg, sw:sig.w, sh:sig.h,
       date: now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate()),
       time: pad(now.getHours())+":"+pad(now.getMinutes()) });
     save();
@@ -554,6 +586,7 @@
     $("adminMeta").textContent = [m.title, dateRange(m), timeRange(m), m.place].filter(Boolean).join(" · ");
     $("exportStatus").textContent = ""; $("settingsStatus").textContent = "";
     disarm(); renderTable();
+    shrinkAll().then(renderTable);
     $("storageWarn").classList.toggle("hidden", storageOk);
     show("adminView");
   }
@@ -613,7 +646,7 @@
 
   function buildPdf(){
     var jsPDF = window.jspdf.jsPDF;
-    var doc = new jsPDF({unit:"mm", format:"a4"});
+    var doc = new jsPDF({unit:"mm", format:"a4", compress:true});
     var m = state.meta, L = 15, R = 195, W = R-L;
     var multiDay = m.dateTo && m.dateTo !== m.dateFrom;
     var cols = [{t:"Nr.", w:10},{t:"Name", w:64},{t:"Geschl.", w:18},{t:"Unterschrift", w:62},{t: multiDay ? "Datum/Zeit" : "Uhrzeit", w:26}];
@@ -661,7 +694,7 @@
       doc.text(en.gender || "", x+2, mid); x += cols[2].w;
       var maxW = cols[3].w-4, maxH = rowH-3, ratio = en.sw/en.sh, iw = maxW, ih = iw/ratio;
       if(ih > maxH){ ih = maxH; iw = ih*ratio; }
-      try{ doc.addImage(en.sig, "PNG", x+2, y+(rowH-ih)/2, iw, ih); }catch(e){}
+      try{ if(en.jpg) doc.addImage(en.jpg, "JPEG", x+2, y+(rowH-ih)/2, iw, ih, "sig"+i); else doc.addImage(en.sig, "PNG", x+2, y+(rowH-ih)/2, iw, ih, "sig"+i, "FAST"); }catch(e){}
       x += cols[3].w;
       if(multiDay){ doc.setFontSize(9.5); doc.text([deDate(en.date), en.time + " Uhr"], x+2, mid-2.2); }
       else doc.text((en.time || "") + " Uhr", x+2, mid);
@@ -708,7 +741,7 @@
     info.forEach(function(p, i){ h += '<td><b>' + esc(p[0]) + ':</b> ' + esc(p[1] || "–") + '</td>' + (i === 2 ? '</tr><tr>' : ''); });
     h += '</tr></table><table class="pList"><thead><tr><th style="width:7%">Nr.</th><th style="width:33%">Name</th><th style="width:9%">Geschl.</th><th style="width:36%">Unterschrift</th><th style="width:15%">' + (multiDay ? "Datum / Zeit" : "Uhrzeit") + '</th></tr></thead><tbody>';
     state.entries.forEach(function(en, i){
-      h += '<tr><td>' + (i+1) + '</td><td>' + esc((en.title ? en.title + " " : "") + en.name) + '</td><td>' + esc(en.gender) + '</td><td><img src="' + en.sig + '" alt=""></td><td>' +
+      h += '<tr><td>' + (i+1) + '</td><td>' + esc((en.title ? en.title + " " : "") + en.name) + '</td><td>' + esc(en.gender) + '</td><td><img src="' + (en.jpg || en.sig) + '" alt=""></td><td>' +
            (multiDay ? esc(deDate(en.date)) + '<br>' : '') + esc(en.time) + ' Uhr</td></tr>';
     });
     function cnt(g){ return state.entries.filter(function(e){ return e.gender === g; }).length; }
