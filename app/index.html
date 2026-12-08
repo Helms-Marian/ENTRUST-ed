@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ENTRUST!ed</title>
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ENTRUST!ed">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+  :root {
+    /* ENTRUST!ed – Markenfarben */
+    --primary: #0F766E; --primary-dark: #0B5A54; --primary-soft: #E3F2F0;
+    --accent: #F59E0B; --dark: #0F2E35; --text: #0F4C5C;
+    --surface: #F5F6F8; --card: #FFFFFF; --line: #DDE3E6; --muted: #5E7378;
+    --error: #B42318; --error-soft: #FDECEA;
+    /* Zutrauenslevel – inhaltliche Farben, bewusst unverändert */
+    --level1: #d94f4f; --level2: #e07d1a; --level3: #e8b800; --level4: #6ab023; --level5: #1a7ab5;
+    --radius: 12px; --shadow: 0 2px 10px rgba(15,46,53,0.08);
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font-family: var(--font); font-size: 16px; background: var(--surface); color: var(--dark); }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ── Kopfzeile ── */
+  .topbar { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 3px solid var(--primary);
+            padding: calc(10px + env(safe-area-inset-top)) 16px 10px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); }
+  .topbar .logo { height: 30px; width: auto; display: block; }
+  .topbar .spacer { flex: 1; }
+  .icon-btn { border: none; background: transparent; color: var(--primary); font-size: 15px; font-weight: 700;
+              display: inline-flex; align-items: center; gap: 4px; padding: 6px 4px; cursor: pointer; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom)); }
+  .view { animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  h1 { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+  h2 { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+  .muted { color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+  /* ── Formularelemente ── */
+  label.fl { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
+  input[type=email], input[type=password] { width: 100%; font: inherit; font-size: 17px; padding: 13px 14px;
+      border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--dark); }
+  input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .btn { width: 100%; border: none; border-radius: 12px; padding: 15px 18px; font-size: 17px; font-weight: 800; cursor: pointer;
+         display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, transform .05s; }
+  .btn:active { transform: scale(.99); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { background: #9DB8B5; cursor: default; }
+  .btn-ghost { background: transparent; color: var(--primary); border: 1.5px solid var(--line); }
+  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .msg.error { background: var(--error-soft); color: var(--error); }
+  .msg.info { background: var(--primary-soft); color: var(--primary-dark); }
+  .msg.warn { background: #FEF3C7; color: #8A5300; }
+
+  /* ── Anmeldung ── */
+  .login-logo { display: block; width: 100%; max-width: 300px; margin: 28px auto 26px; }
+
+  /* ── Start ── */
+  .hello { margin: 6px 0 20px; }
+  .tiles { display: grid; gap: 14px; }
+  .tile { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; border: none; cursor: pointer;
+          border-radius: 16px; padding: 22px 20px; box-shadow: var(--shadow); transition: transform .05s; }
+  .tile:active { transform: scale(.99); }
+  .tile .ico { flex: 0 0 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  .tile .t1 { font-size: 19px; font-weight: 800; display: block; }
+  .tile .t2 { font-size: 14px; font-weight: 500; display: block; margin-top: 3px; opacity: .85; line-height: 1.35; }
+  .tile-scan { background: var(--primary); color: #fff; }
+  .tile-scan .ico { background: rgba(255,255,255,.16); }
+  .tile-me { background: var(--card); color: var(--dark); }
+  .tile-me .ico { background: var(--primary-soft); }
+
+  /* ── Scanner ── */
+  .scan-wrap { position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 70vh; background: #000; border-radius: 16px; overflow: hidden; }
+  .scan-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scan-frame { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .scan-frame div { width: 64%; aspect-ratio: 1; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(0,0,0,.35); border: 3px solid var(--accent); }
+  .scan-hint { text-align: center; margin: 14px 0; }
+
+  /* ── Einschätzung ── */
+  .training { border-left: 5px solid var(--primary); }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+  .badge-vor { background: #DCEBFA; color: #1a5fa8; }
+  .badge-nach { background: #FEF3C7; color: #8A5300; }
+  .training .thema { font-size: 20px; font-weight: 800; color: var(--text); margin: 8px 0 4px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin-top: 10px; }
+  .kv dt { color: var(--muted); font-weight: 600; }
+  .kv dd { font-weight: 700; }
+  details.legend { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px; margin-bottom: 16px; }
+  details.legend summary { font-weight: 800; color: var(--text); cursor: pointer; }
+  details.legend ol { list-style: none; margin-top: 10px; display: grid; gap: 8px; }
+  details.legend li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+  .dot { flex: 0 0 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .epa { padding: 16px; }
+  .epa-head { display: flex; gap: 10px; align-items: flex-start; }
+  .epa-nr { flex: 0 0 auto; background: var(--primary); color: #fff; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 3px 7px; margin-top: 1px; }
+  .epa-name { font-weight: 700; font-size: 15px; line-height: 1.35; flex: 1; }
+  .epa-clear { border: none; background: none; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+  .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .levels input { position: absolute; opacity: 0; pointer-events: none; }
+  .levels label { height: 48px; border-radius: 12px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
+                  font-size: 18px; font-weight: 800; color: var(--muted); cursor: pointer; transition: all .12s; background: #fff; }
+  .levels input:focus-visible + label { box-shadow: 0 0 0 3px var(--primary-soft); }
+  .levels input[value="1"]:checked + label { background: var(--level1); border-color: var(--level1); color: #fff; }
+  .levels input[value="2"]:checked + label { background: var(--level2); border-color: var(--level2); color: #fff; }
+  .levels input[value="3"]:checked + label { background: var(--level3); border-color: var(--level3); color: #fff; }
+  .levels input[value="4"]:checked + label { background: var(--level4); border-color: var(--level4); color: #fff; }
+  .levels input[value="5"]:checked + label { background: var(--level5); border-color: var(--level5); color: #fff; }
+  .level-text { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; font-weight: 600; }
+  .sticky-save { position: sticky; bottom: 0; padding: 12px 0 calc(4px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--surface) 30%); }
+
+  /* ── Fertig ── */
+  .done { text-align: center; padding: 34px 20px; }
+  .done .check { width: 76px; height: 76px; border-radius: 50%; background: var(--primary); margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; }
+
+  /* ── Mein Bereich ── */
+  .hist-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  .hist-table th { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; padding: 6px 4px; border-bottom: 1.5px solid var(--line); }
+  .hist-table th:first-child, .hist-table td:first-child { text-align: left; }
+  .hist-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: center; }
+  .hist-table td:first-child { font-weight: 600; font-size: 13px; }
+  .pill { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px; }
+  .pill.none { background: #EEF1F2; color: #A3B1B4; }
+  .hist-meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .hist-meta .thema { font-weight: 800; color: var(--text); font-size: 16px; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--dark); color: #fff;
+           padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; }
+  .spinner { width: 34px; height: 34px; border: 4px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; margin: 60px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Logo (Bildmarke + Schriftzug) als Vorlage, wird per JS in Kopfzeile und Anmeldung eingesetzt -->
+<template id="tpl-logo">
+  <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 140" role="img" aria-label="ENTRUST!ed">
+    <g transform="translate(0 12) scale(1.21)"><rect x="6" y="56" width="11" height="14" rx="5.5" fill="#0F766E"/><rect x="22" y="46" width="11" height="24" rx="5.5" fill="#0F766E"/><rect x="38" y="36" width="11" height="34" rx="5.5" fill="#0F766E"/><rect x="54" y="26" width="11" height="44" rx="5.5" fill="#0F766E"/><rect x="72" y="8" width="13" height="50" rx="6.5" fill="#F59E0B"/><circle cx="78.5" cy="76" r="7.5" fill="#F59E0B"/></g>
+    <text x="140" y="104" font-family="Manrope, sans-serif" font-weight="800" font-size="84" letter-spacing="-1.7" fill="#0F4C5C">ENTRUST<tspan fill="#F59E0B">!</tspan>ed<tspan font-size="27" dy="-50" font-weight="700">®</tspan></text>
+  </svg>
+</template>
+
+<header class="topbar" id="topbar" hidden>
+  <button class="icon-btn" id="btn-back" hidden onclick="go('start')" aria-label="Zurück">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <span id="topbar-logo"></span>
+  <span class="spacer"></span>
+</header>
+
+<main>
+  <!-- Laden -->
+  <section class="view" id="v-loading"><div class="spinner"></div></section>
+
+  <!-- Anmeldung -->
+  <section class="view" id="v-login" hidden>
+    <span id="login-logo"></span>
+    <div class="card">
+      <h2>Anmelden</h2>
+      <form id="login-form" autocomplete="on" onsubmit="event.preventDefault(); doLogin();">
+        <label class="fl" for="l-email">E-Mail</label>
+        <input type="email" id="l-email" autocomplete="username" inputmode="email" required>
+        <label class="fl" for="l-pw">Passwort</label>
+        <input type="password" id="l-pw" autocomplete="current-password" required>
+        <div style="height:18px"></div>
+        <button class="btn btn-primary" id="l-btn" type="submit">Anmelden</button>
+      </form>
+      <div id="login-msg" class="msg error" hidden></div>
+    </div>
+    <p class="muted" style="text-align:center">Ihre Zugangsdaten erhalten Sie von der Fortbildungsleitung.</p>
+  </section>
+
+  <!-- Start -->
+  <section class="view" id="v-start" hidden>
+    <div class="hello">
+      <h1 id="hello-name">Hallo</h1>
+      <p class="muted">Was möchten Sie tun?</p>
+    </div>
+    <div class="tiles">
+      <button class="tile tile-scan" onclick="go('scan')">
+        <span class="ico">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="13" width="4" height="4" rx=".5"/><path d="M13 7h4v2M7 15v2h2"/></svg>
+        </span>
+        <span><span class="t1">QR-Code scannen</span><span class="t2">Einschätzung vor oder nach dem Training abgeben</span></span>
+      </button>
+      <button class="tile tile-me" onclick="go('bereich')">
+        <span class="ico">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </span>
+        <span><span class="t1">Mein Bereich</span><span class="t2">Meine Einschätzungen im Überblick</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Scanner -->
+  <section class="view" id="v-scan" hidden>
+    <div class="scan-wrap">
+      <video id="scan-video" playsinline muted></video>
+      <div class="scan-frame"><div></div></div>
+    </div>
+    <p class="scan-hint muted" id="scan-hint">Halten Sie die Kamera auf den QR-Code des Trainings.</p>
+    <div id="scan-msg" class="msg error" hidden></div>
+    <canvas id="scan-canvas" hidden></canvas>
+    <div style="height:10px"></div>
+    <button class="btn btn-ghost" onclick="go('start')">Abbrechen</button>
+  </section>
+
+  <!-- Einschätzung -->
+  <section class="view" id="v-form" hidden>
+    <div class="card training">
+      <span class="badge" id="f-badge"></span>
+      <div class="thema" id="f-thema"></div>
+      <dl class="kv">
+        <dt>Datum</dt><dd id="f-datum"></dd>
+        <dt>Name</dt><dd id="f-name"></dd>
+      </dl>
+    </div>
+    <div id="f-dup" class="msg warn" hidden style="margin:0 0 16px"></div>
+    <details class="legend">
+      <summary>Was bedeuten die Stufen 1 – 5?</summary>
+      <ol id="legend-list"></ol>
+    </details>
+    <p class="muted" style="margin:0 2px 12px">Bewerten Sie nur die EPA, die für das heutige Training wichtig sind. Die übrigen lassen Sie einfach leer.</p>
+    <div id="epa-list"></div>
+    <div class="sticky-save">
+      <button class="btn btn-primary" id="f-save" onclick="saveEntry()">Einschätzung absenden</button>
+      <div id="f-msg" class="msg error" hidden></div>
+    </div>
+  </section>
+
+  <!-- Fertig -->
+  <section class="view" id="v-done" hidden>
+    <div class="card done">
+      <div class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 style="margin-bottom:6px">Vielen Dank!</h2>
+      <p class="muted" id="done-text">Ihre Einschätzung wurde gespeichert.</p>
+    </div>
+    <button class="btn btn-primary" onclick="go('start')">Zum Start</button>
+  </section>
+
+  <!-- Mein Bereich -->
+  <section class="view" id="v-bereich" hidden>
+    <div class="card">
+      <h2 id="me-name"></h2>
+      <dl class="kv" style="margin-top:0">
+        <dt>E-Mail</dt><dd id="me-email"></dd>
+        <dt>Geburtsdatum</dt><dd id="me-geburt"></dd>
+        <dt>Berufsjahre</dt><dd id="me-berufsj"></dd>
+      </dl>
+    </div>
+    <h2 style="margin:22px 2px 10px">Meine Einschätzungen</h2>
+    <div id="me-list"><div class="spinner" style="margin:30px auto"></div></div>
+    <p class="muted" style="margin:6px 2px 22px">Die Einschätzungen der Coaches werden hier zu einem späteren Zeitpunkt ergänzt.</p>
+    <button class="btn btn-ghost" onclick="logout()">Abmelden</button>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════════
+// KONFIGURATION
+// ═════════════════════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://cdxavysijudoqerfujap.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5eUeJTWARL60XBmGWFydbg_eeS3uiFn';
+
+const EPAS = [
+  { nr: 1, name: 'Logistik / Ressourcen / Sicherheit' },
+  { nr: 2, name: 'Standardisierte Operative Proceduren' },
+  { nr: 3, name: 'Kommunikation, Dokumentation und Zusammenarbeit' },
+  { nr: 4, name: 'Arbeitsdiagnose entwickeln' },
+  { nr: 5, name: 'Heilkundliche Maßnahmen' },
+  { nr: 6, name: 'Recht' },
+  { nr: 7, name: 'Systemschwächen und Fehlerkultur' },
+];
+const LEVELS = {
+  1: 'Traue ich mir nicht zu',
+  2: 'Direkte Supervision notwendig',
+  3: 'Entfernte Supervision notwendig',
+  4: 'Verzögert + entfernt',
+  5: 'Supervisiert selbst',
+};
+const LEVEL_COLORS = { 1: 'var(--level1)', 2: 'var(--level2)', 3: 'var(--level3)', 4: 'var(--level4)', 5: 'var(--level5)' };
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ANMELDUNG (Supabase Auth, E-Mail + Passwort, ohne SDK)
+// ═════════════════════════════════════════════════════════════════════════════
+const SESSION_KEY = 'entrusted_session';
+let session = null;   // { access_token, refresh_token, expires_at, user: { id, email } }
+let profile = null;   // Zeile aus public.profiles
+
+function loadSession() { try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { session = null; } }
+function storeSession(d) {
+  session = {
+    access_token: d.access_token,
+    refresh_token: d.refresh_token,
+    expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600),
+    user: { id: d.user.id, email: d.user.email },
+  };
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
+}
+function clearSession() { session = null; profile = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
+
+class AuthError extends Error {}
+
+function authMessage(data) {
+  const code = (data && (data.error_code || data.error)) || '';
+  const txt  = (data && (data.msg || data.error_description || data.message)) || '';
+  if (code === 'invalid_credentials' || code === 'invalid_grant' || /invalid login/i.test(txt)) return 'E-Mail oder Passwort stimmt nicht.';
+  if (code === 'email_not_confirmed' || /not confirmed/i.test(txt)) return 'Dieses Konto ist noch nicht bestätigt. Bitte wenden Sie sich an die Fortbildungsleitung.';
+  if (code === 'over_request_rate_limit' || /rate limit/i.test(txt)) return 'Zu viele Versuche. Bitte warten Sie einen Moment.';
+  return 'Anmeldung fehlgeschlagen' + (txt ? ': ' + txt : '.');
+}
+
+async function authRequest(grant, body) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AuthError(authMessage(data));
+  storeSession(data);
+}
+
+let refreshing = null;
+async function refreshSession() {
+  if (!session) throw new AuthError('Nicht angemeldet.');
+  if (!refreshing) {
+    refreshing = authRequest('refresh_token', { refresh_token: session.refresh_token })
+      .catch(e => { clearSession(); throw new AuthError('Bitte melden Sie sich erneut an.'); })
+      .finally(() => { refreshing = null; });
+  }
+  return refreshing;
+}
+
+async function accessToken() {
+  if (!session) throw new AuthError('Nicht angemeldet.');
+  if (session.expires_at - 60 < Date.now() / 1000) await refreshSession();
+  return session.access_token;
+}
+
+// Datenzugriff mit dem Token der angemeldeten Person
+async function api(path, opts = {}, retry = true) {
+  const token = await accessToken();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, ...(opts.headers || {}) },
+  });
+  if (res.status === 401 && retry) { await refreshSession(); return api(path, opts, false); }
+  if (!res.ok) {
+    const t = await res.text();
+    let m = t; try { const j = JSON.parse(t); m = j.message || j.msg || t; } catch {}
+    throw new Error(m);
+  }
+  return res.status === 204 || res.status === 201 && !res.headers.get('content-length') ? null : res.json().catch(() => null);
+}
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pw    = document.getElementById('l-pw').value;
+  const btn   = document.getElementById('l-btn');
+  const msg   = document.getElementById('login-msg');
+  msg.hidden = true;
+  if (!email || !pw) { showMsg(msg, 'Bitte E-Mail und Passwort eingeben.'); return; }
+  btn.disabled = true; btn.textContent = 'Wird angemeldet …';
+  try {
+    await authRequest('password', { email, password: pw });
+    document.getElementById('l-pw').value = '';
+    await afterLogin();
+  } catch (e) {
+    showMsg(msg, e instanceof AuthError ? e.message : 'Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden';
+  }
+}
+
+async function loadProfile() {
+  const rows = await api(`profiles?select=*&id=eq.${session.user.id}`);
+  profile = rows && rows[0] ? rows[0] : null;
+  return profile;
+}
+
+async function afterLogin() {
+  try {
+    await loadProfile();
+  } catch (e) {
+    if (e instanceof AuthError) { go('login'); return; }
+    showMsg(document.getElementById('login-msg'), 'Profil konnte nicht geladen werden: ' + e.message);
+    go('login'); return;
+  }
+  if (!profile) {
+    clearSession();
+    go('login');
+    showMsg(document.getElementById('login-msg'), 'Für dieses Konto ist noch kein Profil hinterlegt. Bitte wenden Sie sich an die Fortbildungsleitung.');
+    return;
+  }
+  document.getElementById('hello-name').textContent = 'Hallo, ' + firstName(profile.name);
+  go(pendingTraining() ? 'form' : 'start', true);
+}
+
+async function logout() {
+  try {
+    if (session) await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token } });
+  } catch {}
+  clearSession();
+  go('login', true);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// TRAINING AUS DEM QR-CODE
+// QR-Inhalt: https://…/app/?thema=…&datum=JJJJ-MM-TT&typ=vor|nach
+// ═════════════════════════════════════════════════════════════════════════════
+const PENDING_KEY = 'entrusted_training';
+
+function parseTraining(text) {
+  let url;
+  try { url = new URL(String(text).trim(), location.href); } catch { return null; }
+  const p = url.searchParams;
+  const thema = (p.get('thema') || '').trim();
+  const datum = (p.get('datum') || '').trim();
+  const typ   = (p.get('typ') || '').trim().toLowerCase();
+  if (!thema || !/^\d{4}-\d{2}-\d{2}$/.test(datum) || !['vor', 'nach'].includes(typ)) return null;
+  return { thema: thema.slice(0, 200), datum, typ };
+}
+function setPendingTraining(t) { try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(t)); } catch {} }
+function pendingTraining() { try { return JSON.parse(sessionStorage.getItem(PENDING_KEY)); } catch { return null; } }
+function clearPendingTraining() { try { sessionStorage.removeItem(PENDING_KEY); } catch {} }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═════════════════════════════════════════════════════════════════════════════
+const VIEWS = ['loading', 'login', 'start', 'scan', 'form', 'done', 'bereich'];
+let current = 'loading';
+
+function go(view, replace = false) {
+  if (view !== 'login' && view !== 'loading' && !session) view = 'login';
+  if (view === 'form' && !pendingTraining()) view = 'start';
+  const hash = '#' + view;
+  if (location.hash !== hash) replace ? history.replaceState(null, '', hash) : history.pushState(null, '', hash);
+  render(view);
+}
+
+function render(view) {
+  if (current === 'scan' && view !== 'scan') stopScan();
+  current = view;
+  VIEWS.forEach(v => document.getElementById('v-' + v).hidden = v !== view);
+  const bar = !['loading', 'login'].includes(view);
+  document.getElementById('topbar').hidden = !bar;
+  document.getElementById('btn-back').hidden = ['start', 'loading', 'login'].includes(view);
+  window.scrollTo(0, 0);
+  if (view === 'scan') startScan();
+  if (view === 'form') renderForm();
+  if (view === 'bereich') renderBereich();
+}
+
+window.addEventListener('popstate', () => {
+  const v = (location.hash || '#start').slice(1);
+  render(VIEWS.includes(v) && (session || v === 'login') ? (v === 'form' && !pendingTraining() ? 'start' : v) : (session ? 'start' : 'login'));
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// QR-SCANNER (BarcodeDetector, sonst jsQR – z. B. auf dem iPhone)
+// ═════════════════════════════════════════════════════════════════════════════
+let scanStream = null, scanActive = false, detector = null, lastBadScan = 0;
+
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
+  });
+}
+
+async function startScan() {
+  const msg = document.getElementById('scan-msg');
+  msg.hidden = true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showMsg(msg, 'Dieses Gerät erlaubt hier keinen Kamerazugriff. Scannen Sie den QR-Code alternativ mit der normalen Kamera-App.');
+    return;
+  }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    showMsg(msg, e && e.name === 'NotAllowedError'
+      ? 'Der Kamerazugriff wurde nicht erlaubt. Bitte erlauben Sie die Kamera in den Einstellungen Ihres Geräts für diese App und versuchen Sie es erneut.'
+      : 'Die Kamera konnte nicht gestartet werden.');
+    return;
+  }
+  if (current !== 'scan') { stopScan(); return; }
+  const video = document.getElementById('scan-video');
+  video.srcObject = scanStream;
+  try { await video.play(); } catch {}
+
+  if (!detector && 'BarcodeDetector' in window) {
+    try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch {}
+  }
+  if (!detector && typeof jsQR === 'undefined') {
+    try { await loadScript('jsqr.js'); } catch { showMsg(msg, 'Der Scanner konnte nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung.'); return; }
+  }
+  scanActive = true;
+  scanLoop();
+}
+
+function stopScan() {
+  scanActive = false;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  const video = document.getElementById('scan-video');
+  if (video) video.srcObject = null;
+}
+
+async function scanLoop() {
+  if (!scanActive) return;
+  const video = document.getElementById('scan-video');
+  let text = null;
+  if (video.readyState >= 2 && video.videoWidth) {
+    try {
+      if (detector) {
+        const codes = await detector.detect(video);
+        if (codes.length) text = codes[0].rawValue;
+      } else {
+        const canvas = document.getElementById('scan-canvas');
+        const scale = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+        const w = Math.round(video.videoWidth * scale), h = Math.round(video.videoHeight * scale);
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, w, h);
+        const img = ctx.getImageData(0, 0, w, h);
+        const code = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+        if (code) text = code.data;
+      }
+    } catch {}
+  }
+  if (text) {
+    const t = parseTraining(text);
+    if (t) {
+      if (navigator.vibrate) navigator.vibrate(60);
+      setPendingTraining(t);
+      go('form', true);
+      return;
+    }
+    if (Date.now() - lastBadScan > 2500) {
+      lastBadScan = Date.now();
+      showMsg(document.getElementById('scan-msg'), 'Dieser QR-Code gehört zu keinem ENTRUST!ed-Training.');
+    }
+  }
+  setTimeout(() => requestAnimationFrame(scanLoop), 180);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// EINSCHÄTZUNG
+// ═════════════════════════════════════════════════════════════════════════════
+function renderForm() {
+  const t = pendingTraining();
+  if (!t || !profile) return;
+  const badge = document.getElementById('f-badge');
+  badge.textContent = t.typ === 'vor' ? 'VOR DEM TRAINING' : 'NACH DEM TRAINING';
+  badge.className = 'badge ' + (t.typ === 'vor' ? 'badge-vor' : 'badge-nach');
+  document.getElementById('f-thema').textContent = t.thema;
+  document.getElementById('f-datum').textContent = formatDate(t.datum);
+  document.getElementById('f-name').textContent = profile.name;
+  document.getElementById('f-msg').hidden = true;
+  document.getElementById('f-save').disabled = false;
+
+  document.getElementById('legend-list').innerHTML = Object.entries(LEVELS)
+    .map(([l, txt]) => `<li><span class="dot" style="background:${LEVEL_COLORS[l]}">${l}</span>${esc(txt)}</li>`).join('');
+
+  document.getElementById('epa-list').innerHTML = EPAS.map(epa => `
+    <div class="card epa" id="epa-${epa.nr}">
+      <div class="epa-head">
+        <span class="epa-nr">EPA ${epa.nr}</span>
+        <span class="epa-name">${esc(epa.name)}</span>
+        <button class="epa-clear" onclick="clearEpa(${epa.nr})" hidden id="clr-${epa.nr}">Leeren</button>
+      </div>
+      <div class="levels" role="radiogroup" aria-label="EPA ${epa.nr}">
+        ${[1, 2, 3, 4, 5].map(l => `
+          <input type="radio" name="epa${epa.nr}" id="e${epa.nr}l${l}" value="${l}" onchange="onLevel(${epa.nr}, ${l})">
+          <label for="e${epa.nr}l${l}" title="${esc(LEVELS[l])}">${l}</label>`).join('')}
+      </div>
+      <div class="level-text" id="lt-${epa.nr}"></div>
+    </div>`).join('');
+
+  checkDuplicate(t);
+}
+
+function onLevel(nr, l) {
+  document.getElementById('lt-' + nr).textContent = l + ' – ' + LEVELS[l];
+  document.getElementById('clr-' + nr).hidden = false;
+}
+function clearEpa(nr) {
+  document.querySelectorAll(`input[name="epa${nr}"]`).forEach(r => r.checked = false);
+  document.getElementById('lt-' + nr).textContent = '';
+  document.getElementById('clr-' + nr).hidden = true;
+}
+
+async function checkDuplicate(t) {
+  const box = document.getElementById('f-dup');
+  box.hidden = true;
+  try {
+    const q = `entries?select=id&user_id=eq.${session.user.id}&typ=eq.${t.typ}&datum=eq.${t.datum}&thema=eq.${encodeURIComponent(t.thema)}`;
+    const rows = await api(q);
+    if (rows && rows.length) {
+      box.textContent = `Sie haben für dieses Training bereits eine Einschätzung „${t.typ === 'vor' ? 'vor' : 'nach'} dem Training“ abgegeben. Wenn Sie erneut absenden, wird eine weitere gespeichert.`;
+      box.hidden = false;
+    }
+  } catch {}
+}
+
+async function saveEntry() {
+  const t = pendingTraining();
+  const msg = document.getElementById('f-msg');
+  const btn = document.getElementById('f-save');
+  msg.hidden = true;
+  if (!t || !profile) { go('start'); return; }
+
+  const levels = {};
+  EPAS.forEach(epa => {
+    const sel = document.querySelector(`input[name="epa${epa.nr}"]:checked`);
+    if (sel) levels[epa.nr] = parseInt(sel.value, 10);
+  });
+  if (!Object.keys(levels).length) { showMsg(msg, 'Bitte schätzen Sie mindestens eine EPA ein.'); return; }
+
+  btn.disabled = true; btn.textContent = 'Wird gespeichert …';
+  try {
+    await api('entries', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        user_id:   session.user.id,
+        name:      profile.name,
+        geburt:    profile.geburt || null,
+        berufsj:   profile.berufsj || 0,
+        datum:     t.datum,
+        thema:     t.thema,
+        typ:       t.typ,
+        levels,
+        notes:     {},
+        coach:     null,
+        allg_note: null,
+        ts:        Date.now(),
+      }),
+    });
+    clearPendingTraining();
+    document.getElementById('done-text').textContent =
+      `Ihre Einschätzung ${t.typ === 'vor' ? 'vor' : 'nach'} dem Training „${t.thema}“ wurde gespeichert.`;
+    go('done', true);
+  } catch (e) {
+    if (e instanceof AuthError) { go('login'); return; }
+    showMsg(msg, /fetch|network/i.test(e.message)
+      ? 'Keine Verbindung. Ihre Eingaben bleiben erhalten – bitte versuchen Sie es gleich noch einmal.'
+      : 'Speichern fehlgeschlagen: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Einschätzung absenden';
+  }
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// MEIN BEREICH
+// ═════════════════════════════════════════════════════════════════════════════
+async function renderBereich() {
+  if (!profile) return;
+  document.getElementById('me-name').textContent = profile.name;
+  document.getElementById('me-email').textContent = session.user.email;
+  document.getElementById('me-geburt').textContent = profile.geburt ? formatDate(profile.geburt) : '–';
+  document.getElementById('me-berufsj').textContent = profile.berufsj ?? '–';
+
+  const list = document.getElementById('me-list');
+  list.innerHTML = '<div class="spinner" style="margin:30px auto"></div>';
+  let rows;
+  try {
+    rows = await api(`entries?select=datum,thema,typ,levels,ts&user_id=eq.${session.user.id}&order=datum.desc,ts.desc`);
+  } catch (e) {
+    if (e instanceof AuthError) { go('login'); return; }
+    list.innerHTML = `<div class="msg error">Einschätzungen konnten nicht geladen werden: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (!rows || !rows.length) {
+    list.innerHTML = '<div class="card muted">Noch keine Einschätzungen. Scannen Sie beim nächsten Training den QR-Code.</div>';
+    return;
+  }
+  // nach Training (Datum + Thema) gruppieren; je Typ gilt die jüngste Abgabe
+  const groups = new Map();
+  rows.forEach(r => {
+    const key = r.datum + '|' + r.thema;
+    if (!groups.has(key)) groups.set(key, { datum: r.datum, thema: r.thema, vor: null, nach: null });
+    const g = groups.get(key);
+    const lv = typeof r.levels === 'string' ? JSON.parse(r.levels) : (r.levels || {});
+    if (r.typ === 'vor' && !g.vor) g.vor = lv;
+    if (r.typ === 'nach' && !g.nach) g.nach = lv;
+  });
+  const pill = l => l ? `<span class="pill" style="background:${LEVEL_COLORS[l]}">${l}</span>` : '<span class="pill none">–</span>';
+  list.innerHTML = [...groups.values()].map(g => {
+    const used = EPAS.filter(e => (g.vor && g.vor[e.nr]) || (g.nach && g.nach[e.nr]));
+    return `<div class="card">
+      <div class="hist-meta"><span class="thema">${esc(g.thema)}</span><span class="muted">${formatDate(g.datum)}</span></div>
+      <table class="hist-table">
+        <thead><tr><th>EPA</th><th>Vor</th><th>Nach</th></tr></thead>
+        <tbody>${used.map(e => `<tr><td>${e.nr} · ${esc(e.name)}</td><td>${pill(g.vor && g.vor[e.nr])}</td><td>${pill(g.nach && g.nach[e.nr])}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// HILFSFUNKTIONEN
+// ═════════════════════════════════════════════════════════════════════════════
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function formatDate(d) { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${dd}.${m}.${y}`; }
+function firstName(name) { const p = String(name || '').split(','); return (p[1] || p[0]).trim(); }
+function showMsg(el, text) { el.textContent = text; el.hidden = false; }
+function toast(text) { const t = document.getElementById('toast'); t.textContent = text; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// START
+// ═════════════════════════════════════════════════════════════════════════════
+(async () => {
+  const logo = document.getElementById('tpl-logo').content;
+  document.getElementById('topbar-logo').appendChild(logo.cloneNode(true));
+  const big = logo.cloneNode(true); big.firstElementChild.setAttribute('class', 'login-logo');
+  document.getElementById('login-logo').appendChild(big);
+
+  // Mit QR-Link geöffnet (z. B. über die normale Kamera-App)? Training merken, Adresse bereinigen.
+  const fromLink = parseTraining(location.href);
+  if (fromLink) { setPendingTraining(fromLink); history.replaceState(null, '', location.pathname); }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  loadSession();
+  if (!session) { go('login', true); return; }
+  try {
+    await afterLogin();
+  } catch {
+    go('login', true);
+  }
+})();
+</script>
+</body>
+</html>
