@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ENTRUST!ed – Gesamtauswertung</title>
+<meta name="theme-color" content="#0F766E">
+<meta name="robots" content="noindex">
+<link rel="icon" href="app/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #0F766E; --primary-dark: #0B5A54; --primary-soft: #E3F2F0;
+    --accent: #F59E0B; --dark: #0F2E35; --text: #0F4C5C;
+    --surface: #F5F6F8; --card: #FFFFFF; --line: #DDE3E6; --muted: #5E7378;
+    --error: #B42318; --error-soft: #FDECEA;
+    --level1: #d94f4f; --level2: #e07d1a; --level3: #e8b800; --level4: #6ab023; --level5: #1a7ab5;
+    /* Reihen-Farben für VOR / NACH / COACH (überall gleich) */
+    --s-vor: #1a5fa8; --s-nach: #F59E0B; --s-coach: #0F766E;
+    --radius: 12px; --shadow: 0 2px 10px rgba(15,46,53,0.08);
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font); font-size: 15px; background: var(--surface); color: var(--dark); min-height: 100vh; }
+  button, input, select { font-family: inherit; }
+  a { color: var(--primary); }
+  [hidden] { display: none !important; }
+
+  .topbar { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 3px solid var(--primary); padding: calc(10px + env(safe-area-inset-top)) 16px 10px; box-shadow: var(--shadow); }
+  .topbar-in { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .topbar .logo { height: 30px; width: auto; display: block; }
+  .topbar .spacer { flex: 1; }
+  .who { font-size: 13px; font-weight: 700; color: var(--muted); text-align: right; }
+  .who .role { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+  .icon-btn { border: none; background: transparent; color: var(--primary); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 6px 4px; cursor: pointer; text-decoration: none; }
+
+  /* Reiter */
+  .tabs { padding: 14px 16px 6px; }
+  .tabs-in { max-width: 1100px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tab { border: 1.5px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+  .tab.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .tab-link { margin-left: auto; text-decoration: none; background: var(--dark); color: #fff; border-color: var(--dark); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 10px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .narrow { max-width: 520px; margin: 0 auto; }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  h1 { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+  h2 { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+  .muted { color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+  /* Filter */
+  .filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin: 6px 0 16px; }
+  .f { display: flex; flex-direction: column; gap: 5px; min-width: 130px; }
+  @media (max-width: 640px) { .f { flex: 1 1 140px; } .tab-link { margin-left: 0; } }
+  .f label, label.fl { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  label.fl { display: block; margin: 14px 0 6px; }
+  select, input[type=email], input[type=password], input[type=search] { font: inherit; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--dark); min-height: 44px; }
+  .narrow input { width: 100%; font-size: 17px; min-height: 50px; padding: 13px 14px; }
+  select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .btn { border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; min-height: 44px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { background: #9DB8B5; }
+  .btn-ghost { background: var(--card); color: var(--primary); border: 1.5px solid var(--line); }
+  .btn-wide { width: 100%; font-size: 17px; padding: 15px; }
+  .btn-del { background: none; border: none; color: #B7C3C6; cursor: pointer; padding: 4px; border-radius: 6px; }
+  .btn-del:hover { color: var(--error); background: var(--error-soft); }
+  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .msg.error { background: var(--error-soft); color: var(--error); }
+
+  /* Kennzahlen */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+  .stat .v { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+  .stat .l { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+  .stat .bar { height: 4px; border-radius: 2px; margin-bottom: 12px; width: 28px; background: var(--line); }
+
+  /* Tabellen */
+  .tbl-wrap { overflow-x: auto; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .t th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 800; padding: 8px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+  .t td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .t th.c, .t td.c { text-align: center; }
+  .t td.num { font-variant-numeric: tabular-nums; font-weight: 700; text-align: center; }
+  .t tr:hover td { background: #FAFBFB; }
+  .t .nm { font-weight: 800; color: var(--dark); }
+  .t .sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .t .note { font-size: 12.5px; color: var(--muted); max-width: 260px; }
+  .pill { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 12.5px; }
+  .pill.none { background: #EEF1F2; color: #A3B1B4; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+  .badge-vor { background: #DCEBFA; color: #1a5fa8; }
+  .badge-nach { background: #FEF3C7; color: #8A5300; }
+  .badge-coach { background: var(--primary-soft); color: var(--primary-dark); }
+  .delta-pos { color: #3d7a0a; font-weight: 800; }
+  .delta-neg { color: var(--error); font-weight: 800; }
+  .more { text-align: center; margin-top: 12px; }
+
+  /* Personenprofil */
+  .person-head { display: flex; gap: 16px; align-items: center; }
+  .avatar { flex: 0 0 56px; height: 56px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+  .person-head .n { font-size: 21px; font-weight: 800; color: var(--text); }
+  .tl { border-left: 4px solid var(--primary); padding: 4px 0 4px 16px; margin-bottom: 18px; }
+  .tl-date { font-size: 12.5px; font-weight: 800; color: var(--primary); }
+  .tl-topic { font-size: 16px; font-weight: 800; color: var(--text); margin: 2px 0 10px; }
+  .tl-row { display: grid; grid-template-columns: 130px repeat(7, 1fr); gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .tl-row.h { border-top: none; font-size: 11px; font-weight: 800; color: var(--muted); text-align: center; padding: 0 0 2px; }
+  .tl-row.h span:first-child { text-align: left; }
+  .tl-row > span { text-align: center; }
+  .tl-row > span:first-child { text-align: left; }
+  .tl-note { font-size: 13px; background: var(--surface); border-radius: 10px; padding: 9px 12px; margin-top: 6px; line-height: 1.45; }
+  @media (max-width: 640px) { .tl-row { grid-template-columns: 96px repeat(7, 1fr); gap: 3px; } .pill { width: 24px; height: 24px; font-size: 11.5px; } }
+
+  /* Grafiken */
+  .charts { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  .charts .wide { grid-column: 1 / -1; }
+  @media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
+  .chart-box { position: relative; height: 280px; }
+  .chart-box.sm { height: 240px; }
+
+  .empty { text-align: center; padding: 34px 20px; color: var(--muted); }
+  .login-logo { display: block; width: 100%; max-width: 320px; margin: 28px auto 10px; }
+  .spinner { width: 34px; height: 34px; border: 4px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; margin: 60px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; }
+  #toast.show { opacity: 1; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 10px 16px 30px; }
+  @media print {
+    .topbar, .tabs, .filters, .no-print, footer { display: none !important; }
+    body { background: #fff; }
+    .card, .stat { box-shadow: none; border: 1px solid var(--line); break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<template id="tpl-logo">
+  <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 140" role="img" aria-label="ENTRUST!ed">
+    <g transform="translate(0 12) scale(1.21)"><rect x="6" y="56" width="11" height="14" rx="5.5" fill="#0F766E"/><rect x="22" y="46" width="11" height="24" rx="5.5" fill="#0F766E"/><rect x="38" y="36" width="11" height="34" rx="5.5" fill="#0F766E"/><rect x="54" y="26" width="11" height="44" rx="5.5" fill="#0F766E"/><rect x="72" y="8" width="13" height="50" rx="6.5" fill="#F59E0B"/><circle cx="78.5" cy="76" r="7.5" fill="#F59E0B"/></g>
+    <text x="140" y="104" font-family="Manrope, sans-serif" font-weight="800" font-size="84" letter-spacing="-1.7" fill="#0F4C5C">ENTRUST<tspan fill="#F59E0B">!</tspan>ed<tspan font-size="27" dy="-50" font-weight="700">®</tspan></text>
+  </svg>
+</template>
+
+<header class="topbar" id="topbar" hidden>
+  <div class="topbar-in">
+    <a class="icon-btn" href="index.html" aria-label="Zur Startseite">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <a href="index.html" id="topbar-logo"></a>
+    <span class="spacer"></span>
+    <span class="who" id="who"></span>
+    <button class="icon-btn" onclick="logout()" title="Abmelden" aria-label="Abmelden">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" hidden>
+  <div class="tabs-in">
+    <button class="tab on" data-tab="uebersicht" onclick="switchTab('uebersicht')">Übersicht</button>
+    <button class="tab" data-tab="person" onclick="switchTab('person')">Personenprofil</button>
+    <button class="tab" data-tab="grafiken" onclick="switchTab('grafiken')">Grafiken</button>
+    <a class="tab tab-link" href="index.html#coach">+ Coach-Einschätzung</a>
+  </div>
+</nav>
+
+<main>
+  <section id="v-loading"><div class="spinner"></div></section>
+
+  <!-- Anmeldung -->
+  <section id="v-login" class="narrow" hidden>
+    <span id="login-logo"></span>
+    <p class="muted" style="text-align:center;margin-bottom:22px">Gesamtauswertung · nur für Coaches</p>
+    <div class="card">
+      <h2>Anmelden</h2>
+      <form onsubmit="event.preventDefault(); doLogin();">
+        <label class="fl" for="l-email">E-Mail</label>
+        <input type="email" id="l-email" autocomplete="username" required>
+        <label class="fl" for="l-pw">Passwort</label>
+        <input type="password" id="l-pw" autocomplete="current-password" required>
+        <div style="height:18px"></div>
+        <button class="btn btn-primary btn-wide" id="l-btn" type="submit">Anmelden</button>
+      </form>
+      <div id="login-msg" class="msg error" hidden></div>
+    </div>
+    <a class="btn btn-ghost btn-wide" href="index.html" style="border:none;background:none">Zur Startseite</a>
+  </section>
+
+  <!-- Kein Coach -->
+  <section id="v-denied" class="narrow" hidden>
+    <div class="card empty">
+      <h2>Kein Zugriff</h2>
+      <p class="muted">Die Gesamtauswertung ist nur für Coaches freigeschaltet. Ihre eigenen Auswertungen finden Sie auf der Startseite.</p>
+      <div style="height:16px"></div>
+      <a class="btn btn-primary" href="index.html#auswertungen">Meine Auswertungen</a>
+    </div>
+  </section>
+
+  <!-- Übersicht -->
+  <section id="v-uebersicht" hidden>
+    <div class="filters">
+      <div class="f"><label for="f-year">Jahr</label><select id="f-year" onchange="renderUebersicht()"></select></div>
+      <div class="f"><label for="f-typ">Art</label><select id="f-typ" onchange="renderUebersicht()">
+        <option value="">Alle</option><option value="vor">Selbst · vor</option><option value="nach">Selbst · nach</option><option value="coach">Coach</option></select></div>
+      <div class="f"><label for="f-thema">Thema</label><select id="f-thema" onchange="renderUebersicht()"></select></div>
+      <div class="f"><label for="f-coach">Coach</label><select id="f-coach" onchange="renderUebersicht()"></select></div>
+      <div class="f" style="flex:1;min-width:150px"><label for="f-q">Name</label><input type="search" id="f-q" placeholder="Suchen …" oninput="renderUebersicht()"></div>
+      <button class="btn btn-ghost" onclick="exportCSV()" title="Gefilterte Einträge als CSV (Excel)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>CSV</button>
+      <button class="btn btn-ghost" onclick="reload()" title="Aktualisieren">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <h2>Ø Zutrauenslevel je EPA</h2>
+      <div class="tbl-wrap" id="epa-avg"></div>
+    </div>
+    <div class="card">
+      <h2 id="list-title">Alle Einschätzungen</h2>
+      <div class="tbl-wrap" id="list"></div>
+      <div class="more" id="more"></div>
+    </div>
+  </section>
+
+  <!-- Personenprofil -->
+  <section id="v-person" hidden>
+    <div class="filters">
+      <div class="f" style="min-width:260px"><label for="p-sel">Person</label><select id="p-sel" onchange="renderPerson()"></select></div>
+      <button class="btn btn-ghost no-print" onclick="window.print()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Drucken / PDF</button>
+    </div>
+    <div id="person"></div>
+  </section>
+
+  <!-- Grafiken -->
+  <section id="v-grafiken" hidden>
+    <div class="filters">
+      <div class="f"><label for="g-year">Jahr</label><select id="g-year" onchange="renderGrafiken()"></select></div>
+      <div class="f"><label for="g-thema">Thema</label><select id="g-thema" onchange="renderGrafiken()"></select></div>
+      <div class="f" style="min-width:220px"><label for="g-person">Person</label><select id="g-person" onchange="renderGrafiken()"></select></div>
+    </div>
+    <div id="charts"></div>
+  </section>
+</main>
+
+<footer>ENTRUST!ed® · Gesamtauswertung</footer>
+<div id="toast"></div>
+
+<script>
+// ═════════════════════════════════════════════════════════════════════════════
+// KONFIGURATION (identisch mit App und Startseite)
+// ═════════════════════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://cdxavysijudoqerfujap.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5eUeJTWARL60XBmGWFydbg_eeS3uiFn';
+const EPAS = [
+  { nr: 1, name: 'Logistik / Ressourcen / Sicherheit' },
+  { nr: 2, name: 'Standardisierte Operative Proceduren' },
+  { nr: 3, name: 'Kommunikation, Dokumentation und Zusammenarbeit' },
+  { nr: 4, name: 'Arbeitsdiagnose entwickeln' },
+  { nr: 5, name: 'Heilkundliche Maßnahmen' },
+  { nr: 6, name: 'Recht' },
+  { nr: 7, name: 'Systemschwächen und Fehlerkultur' },
+];
+const LEVELS = { 1: 'Traue ich mir nicht zu', 2: 'Direkte Supervision notwendig', 3: 'Entfernte Supervision notwendig', 4: 'Verzögert + entfernt', 5: 'Supervisiert selbst' };
+const LC = { 1: '#d94f4f', 2: '#e07d1a', 3: '#e8b800', 4: '#6ab023', 5: '#1a7ab5' };
+const SC = { vor: '#1a5fa8', nach: '#F59E0B', coach: '#0F766E' };
+const TYP_LABEL = { vor: 'Selbst · vor', nach: 'Selbst · nach', coach: 'Coach' };
+const PAGE = 100;
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ANMELDUNG – gemeinsame Sitzung mit App und Startseite
+// ═════════════════════════════════════════════════════════════════════════════
+const SESSION_KEY = 'entrusted_session';
+let session = null, profile = null;
+function loadSession() { try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { session = null; } }
+function storeSession(d) {
+  session = { access_token: d.access_token, refresh_token: d.refresh_token,
+    expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: { id: d.user.id, email: d.user.email } };
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
+}
+function clearSession() { session = null; profile = null; try { localStorage.removeItem(SESSION_KEY); } catch {} }
+class AuthError extends Error {}
+async function authRequest(grant, body) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const c = data.error_code || data.error || '';
+    throw new AuthError(c === 'invalid_credentials' || c === 'invalid_grant' ? 'E-Mail oder Passwort stimmt nicht.' : 'Anmeldung fehlgeschlagen.');
+  }
+  storeSession(data);
+}
+let refreshing = null;
+async function refreshSession() {
+  if (!session) throw new AuthError('Nicht angemeldet.');
+  if (!refreshing) refreshing = authRequest('refresh_token', { refresh_token: session.refresh_token })
+    .catch(() => { clearSession(); throw new AuthError('Bitte erneut anmelden.'); }).finally(() => { refreshing = null; });
+  return refreshing;
+}
+async function accessToken() {
+  if (!session) throw new AuthError('Nicht angemeldet.');
+  if (session.expires_at - 60 < Date.now() / 1000) await refreshSession();
+  return session.access_token;
+}
+async function api(path, opts = {}, retry = true) {
+  const token = await accessToken();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
+  if (res.status === 401 && retry) { await refreshSession(); return api(path, opts, false); }
+  if (!res.ok) { const t = await res.text(); let m = t; try { const j = JSON.parse(t); m = j.message || t; } catch {} throw new Error(m); }
+  if (res.status === 204) return null;
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+
+async function doLogin() {
+  const email = document.getElementById('l-email').value.trim(), pw = document.getElementById('l-pw').value;
+  const btn = document.getElementById('l-btn'), msg = document.getElementById('login-msg');
+  msg.hidden = true;
+  btn.disabled = true; btn.textContent = 'Wird angemeldet …';
+  try { await authRequest('password', { email, password: pw }); document.getElementById('l-pw').value = ''; await start(); }
+  catch (e) { msg.textContent = e instanceof AuthError ? e.message : 'Keine Verbindung.'; msg.hidden = false; }
+  finally { btn.disabled = false; btn.textContent = 'Anmelden'; }
+}
+async function logout() {
+  try { if (session) await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token } }); } catch {}
+  clearSession(); location.href = 'index.html';
+}
+const isCoach = () => profile && ['coach', 'admin'].includes(profile.rolle);
+const isAdmin = () => profile && profile.rolle === 'admin';
+
+function show(id) {
+  ['loading', 'login', 'denied', 'uebersicht', 'person', 'grafiken'].forEach(v => document.getElementById('v-' + v).hidden = v !== id);
+  const inApp = ['uebersicht', 'person', 'grafiken'].includes(id);
+  document.getElementById('tabs').hidden = !inApp;
+  document.getElementById('topbar').hidden = !(session && profile);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DATEN
+// ═════════════════════════════════════════════════════════════════════════════
+let all = [];          // alle Einschätzungen
+let persons = [];      // { key, name, berufsj, aktiv }
+let tab = 'uebersicht';
+let shown = PAGE;
+
+// Eine Person = ein Konto (user_id). Ältere Einträge ohne Konto werden über den Namen geführt.
+const personKey = e => e.user_id ? 'u:' + e.user_id : 'n:' + (e.name || '').trim().toLowerCase();
+
+async function loadData() {
+  const rows = await api('entries?select=*&order=datum.desc,ts.desc');
+  all = (rows || []).map(e => ({
+    ...e,
+    datum: String(e.datum || '').slice(0, 10),
+    levels: typeof e.levels === 'string' ? JSON.parse(e.levels || '{}') : (e.levels || {}),
+    notes: typeof e.notes === 'string' ? JSON.parse(e.notes || '{}') : (e.notes || {}),
+  }));
+  all.forEach(e => e.pkey = personKey(e));
+  const map = new Map();
+  // Konten (auch ohne Einschätzungen) aufnehmen
+  try {
+    const profs = await api('profiles?select=id,name,berufsj,rolle&rolle=eq.teilnehmer&order=name');
+    (profs || []).forEach(p => map.set('u:' + p.id, { key: 'u:' + p.id, name: p.name, berufsj: p.berufsj, konto: true }));
+  } catch {}
+  all.forEach(e => { if (!map.has(e.pkey)) map.set(e.pkey, { key: e.pkey, name: e.name || '–', berufsj: e.berufsj, konto: !!e.user_id }); });
+  persons = [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  fillFilters();
+}
+async function reload() {
+  try { await loadData(); render(); toast('Daten aktualisiert'); }
+  catch (e) { if (e instanceof AuthError) { show('login'); return; } toast('Laden fehlgeschlagen: ' + e.message); }
+}
+
+function opts(sel, values, allLabel, labelFn = v => v) {
+  const el = document.getElementById(sel), cur = el.value;
+  el.innerHTML = `<option value="">${allLabel}</option>` + values.map(v => `<option value="${esc(v)}">${esc(labelFn(v))}</option>`).join('');
+  if (values.includes(cur)) el.value = cur;
+}
+function fillFilters() {
+  const years = [...new Set(all.map(e => e.datum.slice(0, 4)).filter(Boolean))].sort().reverse();
+  const themen = [...new Set(all.map(e => e.thema).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  const coaches = [...new Set(all.filter(e => e.typ === 'coach').map(e => e.coach).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  opts('f-year', years, 'Alle Jahre'); opts('g-year', years, 'Alle Jahre');
+  opts('f-thema', themen, 'Alle Themen'); opts('g-thema', themen, 'Alle Themen');
+  opts('f-coach', coaches, 'Alle Coaches');
+  const keys = persons.map(p => p.key), lbl = k => { const p = persons.find(x => x.key === k); return p.name + (p.konto ? '' : '  (ohne Konto)'); };
+  opts('p-sel', keys, '– Person auswählen –', lbl);
+  opts('g-person', keys, 'Alle Personen', lbl);
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// REITER
+// ═════════════════════════════════════════════════════════════════════════════
+function switchTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  history.replaceState(null, '', '#' + t);
+  render();
+}
+function render() {
+  show(tab);
+  if (tab === 'uebersicht') { shown = PAGE; renderUebersicht(); }
+  if (tab === 'person') renderPerson();
+  if (tab === 'grafiken') renderGrafiken();
+}
+
+// ─── Übersicht ───────────────────────────────────────────────────────────────
+function filtered() {
+  const y = val('f-year'), typ = val('f-typ'), th = val('f-thema'), co = val('f-coach'), q = val('f-q').toLowerCase();
+  return all.filter(e => (!y || e.datum.startsWith(y)) && (!typ || e.typ === typ) && (!th || e.thema === th)
+    && (!co || e.coach === co) && (!q || (e.name || '').toLowerCase().includes(q)));
+}
+function renderUebersicht() {
+  const ents = filtered();
+  const self = ents.filter(e => e.typ !== 'coach'), coach = ents.filter(e => e.typ === 'coach');
+  const ppl = new Set(ents.map(e => e.pkey)).size;
+  const st = (v, l, c) => `<div class="stat"><div class="bar" style="background:${c || 'var(--line)'}"></div><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  document.getElementById('stats').innerHTML =
+    st(ents.length, 'Einschätzungen gesamt') + st(ppl, 'Personen') +
+    st(self.filter(e => e.typ === 'vor').length, 'Selbst · vor', SC.vor) + st(self.filter(e => e.typ === 'nach').length, 'Selbst · nach', SC.nach) +
+    st(coach.length, 'Coach', SC.coach) + st(avgAll(ents), 'Ø Level gesamt', 'var(--accent)');
+
+  // Ø je EPA: vor / nach / Coach / Veränderung
+  const a = (arr, nr) => mean(arr.map(e => e.levels[nr]).filter(Boolean));
+  document.getElementById('epa-avg').innerHTML = `<table class="t"><thead><tr><th>EPA</th>
+      <th class="c"><span class="badge badge-vor">SELBST · VOR</span></th><th class="c"><span class="badge badge-nach">SELBST · NACH</span></th>
+      <th class="c">Veränderung</th><th class="c"><span class="badge badge-coach">COACH</span></th><th class="c">n Coach</th></tr></thead><tbody>
+    ${EPAS.map(ep => {
+      const v = a(ents.filter(e => e.typ === 'vor'), ep.nr), n = a(ents.filter(e => e.typ === 'nach'), ep.nr), c = a(coach, ep.nr);
+      const d = v != null && n != null ? n - v : null;
+      return `<tr><td><b>${ep.nr}</b> · ${esc(ep.name)}</td><td class="num">${fmt(v)}</td><td class="num">${fmt(n)}</td>
+        <td class="num ${d > 0 ? 'delta-pos' : d < 0 ? 'delta-neg' : ''}">${d == null ? '–' : (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',')}</td>
+        <td class="num">${fmt(c)}</td><td class="num" style="color:var(--muted);font-weight:600">${coach.filter(e => e.levels[ep.nr]).length}</td></tr>`;
+    }).join('')}</tbody></table>`;
+
+  document.getElementById('list-title').textContent = `Einschätzungen (${ents.length})`;
+  const list = document.getElementById('list');
+  if (!ents.length) { list.innerHTML = '<div class="empty">Keine Einschätzungen für diese Auswahl.</div>'; document.getElementById('more').innerHTML = ''; return; }
+  const admin = isAdmin();
+  list.innerHTML = `<table class="t"><thead><tr><th>Person</th><th>Datum</th><th>Thema</th><th>Art</th>${EPAS.map(e => `<th class="c">${e.nr}</th>`).join('')}<th>Notiz</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>
+    ${ents.slice(0, shown).map(e => {
+      const note = [e.allg_note, ...Object.entries(e.notes || {}).filter(([, v]) => v).map(([n, v]) => `EPA ${n}: ${v}`)].filter(Boolean).join(' · ');
+      return `<tr>
+        <td><a href="#" class="nm" style="text-decoration:none" onclick="openPerson('${esc(e.pkey)}');return false">${esc(e.name || '–')}</a>${e.typ === 'coach' && e.coach ? `<div class="sub">Coach: ${esc(e.coach)}</div>` : ''}</td>
+        <td style="white-space:nowrap">${formatDate(e.datum)}</td><td>${esc(e.thema || '')}</td><td>${typBadge(e.typ)}</td>
+        ${EPAS.map(ep => `<td class="c">${pill(e.levels[ep.nr])}</td>`).join('')}
+        <td class="note">${esc(note) || '–'}</td>
+        ${admin ? `<td><button class="btn-del" title="Löschen" onclick="delEntry(${Number(e.id)})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></td>` : ''}
+      </tr>`;
+    }).join('')}</tbody></table>`;
+  document.getElementById('more').innerHTML = ents.length > shown
+    ? `<button class="btn btn-ghost" onclick="shown += ${PAGE}; renderUebersicht()">Weitere ${Math.min(PAGE, ents.length - shown)} anzeigen</button>` : '';
+}
+
+// ─── Personenprofil ──────────────────────────────────────────────────────────
+function openPerson(key) { document.getElementById('p-sel').value = key; switchTab('person'); }
+
+function renderPerson() {
+  const box = document.getElementById('person'), key = val('p-sel');
+  if (!key) { box.innerHTML = '<div class="card empty">Bitte oben eine Person auswählen – oder in der Übersicht auf einen Namen klicken.</div>'; return; }
+  const p = persons.find(x => x.key === key);
+  const ents = all.filter(e => e.pkey === key);
+  const self = ents.filter(e => e.typ !== 'coach'), coach = ents.filter(e => e.typ === 'coach');
+  const ini = String(p.name).split(',').map(s => s.trim()[0] || '').reverse().join('').toUpperCase();
+
+  let html = `<div class="card"><div class="person-head"><span class="avatar">${esc(ini)}</span><div>
+      <div class="n">${esc(p.name)}</div>
+      <div class="muted">${p.berufsj != null ? p.berufsj + ' Berufsjahre · ' : ''}${ents.length} Einschätzungen${p.konto ? '' : ' · ohne Konto (ältere Daten)'}</div></div></div></div>
+    <div class="stats">
+      <div class="stat"><div class="bar" style="background:${SC.vor}"></div><div class="v">${self.filter(e => e.typ === 'vor').length}</div><div class="l">Selbst · vor</div></div>
+      <div class="stat"><div class="bar" style="background:${SC.nach}"></div><div class="v">${self.filter(e => e.typ === 'nach').length}</div><div class="l">Selbst · nach</div></div>
+      <div class="stat"><div class="bar" style="background:${SC.coach}"></div><div class="v">${coach.length}</div><div class="l">Coach</div></div>
+      <div class="stat"><div class="bar" style="background:var(--accent)"></div><div class="v">${avgAll(coach)}</div><div class="l">Ø Coach-Level</div></div>
+    </div>`;
+
+  if (!ents.length) { box.innerHTML = html + '<div class="card empty">Für diese Person liegen noch keine Einschätzungen vor.</div>'; return; }
+
+  html += `<div class="card"><h2>Ø Level je EPA</h2><div class="chart-box sm"><canvas id="pc"></canvas></div></div>`;
+
+  // Verlauf nach Training (Datum + Thema)
+  const groups = new Map();
+  ents.forEach(e => { const k = e.datum + '|' + e.thema; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+  html += '<div class="card"><h2>Verlauf nach Training</h2>';
+  groups.forEach(list => {
+    const order = { vor: 0, nach: 1, coach: 2 };
+    list.sort((a, b) => order[a.typ] - order[b.typ]);
+    html += `<div class="tl"><div class="tl-date">${formatDate(list[0].datum)}</div><div class="tl-topic">${esc(list[0].thema || 'Ohne Thema')}</div>
+      <div class="tl-row h"><span></span>${EPAS.map(ep => `<span>EPA ${ep.nr}</span>`).join('')}</div>
+      ${list.map(e => `<div class="tl-row"><span>${typBadge(e.typ)}</span>${EPAS.map(ep => `<span>${pill(e.levels[ep.nr])}</span>`).join('')}</div>`).join('')}
+      ${list.filter(e => e.typ === 'coach' && (e.allg_note || Object.values(e.notes || {}).some(Boolean))).map(e => `<div class="tl-note">
+        <b>${esc(e.coach || 'Coach')}:</b> ${esc(e.allg_note || '')}
+        ${Object.entries(e.notes || {}).filter(([, v]) => v).map(([n, v]) => `<div style="margin-top:3px"><b>EPA ${esc(n)}:</b> ${esc(v)}</div>`).join('')}</div>`).join('')}
+    </div>`;
+  });
+  html += '</div>';
+  box.innerHTML = html;
+  destroyCharts();
+  charts.pc = groupedBar('pc', ents);
+}
+
+// ─── Grafiken ────────────────────────────────────────────────────────────────
+let charts = {};
+function destroyCharts() { Object.values(charts).forEach(c => c && c.destroy()); charts = {}; }
+
+const avgSeries = (ents, typ) => EPAS.map(ep => { const m = mean(ents.filter(e => e.typ === typ).map(e => e.levels[ep.nr]).filter(Boolean)); return m == null ? null : +m.toFixed(2); });
+
+function groupedBar(id, ents) {
+  return new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels: EPAS.map(e => 'EPA ' + e.nr), datasets: ['vor', 'nach', 'coach'].map(t => ({ label: TYP_LABEL[t], data: avgSeries(ents, t), backgroundColor: SC[t], borderRadius: 4, maxBarThickness: 26 })) },
+    options: baseOpts({ scales: { y: { min: 0, max: 5, ticks: { stepSize: 1 } }, x: { grid: { display: false } } }, plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } },
+      tooltip: { callbacks: { title: it => { const ep = EPAS[it[0].dataIndex]; return `EPA ${ep.nr} · ${ep.name}`; }, label: c => `${c.dataset.label}: ${c.raw == null ? '–' : String(c.raw).replace('.', ',')}` } } } }),
+  });
+}
+function baseOpts(o) {
+  return { responsive: true, maintainAspectRatio: false, ...o,
+    plugins: { ...(o.plugins || {}) }, font: { family: 'Manrope' } };
+}
+
+function renderGrafiken() {
+  const y = val('g-year'), th = val('g-thema'), pk = val('g-person');
+  const ents = all.filter(e => (!y || e.datum.startsWith(y)) && (!th || e.thema === th) && (!pk || e.pkey === pk));
+  const box = document.getElementById('charts');
+  destroyCharts();
+  if (!ents.length) { box.innerHTML = '<div class="card empty">Keine Daten für diese Auswahl.</div>'; return; }
+  box.innerHTML = `<div class="charts">
+    <div class="card wide"><h2>Ø Level je EPA – Selbst vor · Selbst nach · Coach</h2><div class="chart-box"><canvas id="c1"></canvas></div></div>
+    <div class="card"><h2>Verteilung der Level</h2><div class="chart-box sm"><canvas id="c2"></canvas></div></div>
+    <div class="card"><h2>Einschätzungen pro Monat</h2><div class="chart-box sm"><canvas id="c3"></canvas></div></div>
+    <div class="card wide"><h2>Selbst- vs. Coach-Einschätzung je EPA</h2><p class="muted" style="margin:-6px 0 12px">Positiv: Die Person schätzt sich (nach dem Training) höher ein als der Coach.</p><div class="chart-box sm"><canvas id="c4"></canvas></div></div>
+  </div>`;
+
+  charts.c1 = groupedBar('c1', ents);
+
+  // Verteilung je Art (gestapelt, Anteil in %)
+  const dist = t => { const c = [0, 0, 0, 0, 0]; ents.filter(e => e.typ === t).forEach(e => Object.values(e.levels).forEach(l => { if (l >= 1 && l <= 5) c[l - 1]++; })); const s = c.reduce((a, b) => a + b, 0); return c.map(v => s ? +(v / s * 100).toFixed(1) : 0); };
+  const D = { vor: dist('vor'), nach: dist('nach'), coach: dist('coach') };
+  charts.c2 = new Chart(document.getElementById('c2'), {
+    type: 'bar',
+    data: { labels: ['Selbst · vor', 'Selbst · nach', 'Coach'], datasets: [1, 2, 3, 4, 5].map(l => ({ label: 'Level ' + l, data: [D.vor[l - 1], D.nach[l - 1], D.coach[l - 1]], backgroundColor: LC[l] })) },
+    options: baseOpts({ indexAxis: 'y', scales: { x: { stacked: true, max: 100, ticks: { callback: v => v + ' %' } }, y: { stacked: true, grid: { display: false } } },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${String(c.raw).replace('.', ',')} %` } } } }),
+  });
+
+  // pro Monat
+  const months = [...new Set(ents.map(e => e.datum.slice(0, 7)).filter(Boolean))].sort();
+  charts.c3 = new Chart(document.getElementById('c3'), {
+    type: 'bar',
+    data: { labels: months.map(m => m.slice(5) + '/' + m.slice(2, 4)), datasets: ['vor', 'nach', 'coach'].map(t => ({ label: TYP_LABEL[t], data: months.map(m => ents.filter(e => e.typ === t && e.datum.startsWith(m)).length), backgroundColor: SC[t] })) },
+    options: baseOpts({ scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } }),
+  });
+
+  // Selbst (nach) minus Coach – nur gleiche Person + gleiches Training
+  const diff = EPAS.map(ep => {
+    const ds = [];
+    ents.filter(e => e.typ === 'coach' && e.levels[ep.nr]).forEach(c => {
+      const s = ents.find(e => e.typ === 'nach' && e.pkey === c.pkey && e.datum === c.datum && e.thema === c.thema && e.levels[ep.nr]);
+      if (s) ds.push(s.levels[ep.nr] - c.levels[ep.nr]);
+    });
+    const m = mean(ds); return m == null ? null : +m.toFixed(2);
+  });
+  charts.c4 = new Chart(document.getElementById('c4'), {
+    type: 'bar',
+    data: { labels: EPAS.map(e => 'EPA ' + e.nr), datasets: [{ label: 'Selbst (nach) − Coach', data: diff, backgroundColor: diff.map(v => v > 0 ? '#F59E0B' : '#0F766E'), borderRadius: 4, maxBarThickness: 40 }] },
+    options: baseOpts({ scales: { y: { suggestedMin: -2, suggestedMax: 2, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw == null ? 'keine Paare' : 'Differenz: ' + (c.raw > 0 ? '+' : '') + String(c.raw).replace('.', ',') } } } }),
+  });
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// AKTIONEN
+// ═════════════════════════════════════════════════════════════════════════════
+async function delEntry(id) {
+  const e = all.find(x => x.id === id);
+  if (!confirm(`Einschätzung von ${e ? e.name : ''} (${e ? formatDate(e.datum) : ''}) endgültig löschen?`)) return;
+  try {
+    const res = await api(`entries?id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+    if (!res || !res.length) { toast('Löschen nicht erlaubt (nur Admin).'); return; }
+    all = all.filter(x => x.id !== id);
+    renderUebersicht(); toast('Einschätzung gelöscht.');
+  } catch (err) { toast('Löschen fehlgeschlagen: ' + err.message); }
+}
+
+function exportCSV() {
+  const ents = filtered();
+  const rows = [['ID', 'Name', 'Konto', 'Geburtsdatum', 'Berufsjahre', 'Datum', 'Thema', 'Art', 'Coach', 'Gesamteindruck', ...EPAS.map(e => 'EPA_' + e.nr), ...EPAS.map(e => 'EPA_' + e.nr + '_Notiz')]];
+  ents.forEach(e => rows.push([e.id, e.name, e.user_id ? 'ja' : 'nein', e.geburt || '', e.berufsj ?? '', e.datum, e.thema, TYP_LABEL[e.typ] || e.typ, e.coach || '', e.allg_note || '',
+    ...EPAS.map(ep => e.levels[ep.nr] || ''), ...EPAS.map(ep => (e.notes && e.notes[ep.nr]) || '')]));
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `ENTRUSTed_Einschaetzungen_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// HILFSFUNKTIONEN
+// ═════════════════════════════════════════════════════════════════════════════
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function val(id) { return document.getElementById(id).value; }
+function mean(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+function fmt(v) { return v == null ? '–' : v.toFixed(1).replace('.', ','); }
+function avgAll(ents) { return fmt(mean(ents.flatMap(e => Object.values(e.levels || {})).filter(Boolean))); }
+function formatDate(d) { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${dd}.${m}.${y}`; }
+function pill(l) { return l ? `<span class="pill" style="background:${LC[l]}" title="${esc(LEVELS[l])}">${l}</span>` : '<span class="pill none">–</span>'; }
+function typBadge(t) { return t === 'coach' ? '<span class="badge badge-coach">COACH</span>' : t === 'vor' ? '<span class="badge badge-vor">VOR</span>' : '<span class="badge badge-nach">NACH</span>'; }
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 3000); }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// START
+// ═════════════════════════════════════════════════════════════════════════════
+async function start() {
+  show('loading');
+  try {
+    const rows = await api(`profiles?select=*&id=eq.${session.user.id}`);
+    profile = rows && rows[0] ? rows[0] : null;
+  } catch (e) { if (e instanceof AuthError) { show('login'); return; } throw e; }
+  if (!profile) { clearSession(); show('login'); return; }
+  document.getElementById('who').innerHTML = esc(profile.name) + (isCoach() ? `<span class="role">${isAdmin() ? 'ADMIN' : 'COACH'}</span>` : '');
+  if (!isCoach()) { show('denied'); return; }
+  try { await loadData(); }
+  catch (e) { if (e instanceof AuthError) { show('login'); return; } show('uebersicht'); document.getElementById('list').innerHTML = `<div class="msg error">Daten konnten nicht geladen werden: ${esc(e.message)}</div>`; return; }
+  const h = location.hash.slice(1);
+  switchTab(['uebersicht', 'person', 'grafiken'].includes(h) ? h : 'uebersicht');
+}
+
+(async () => {
+  const logo = document.getElementById('tpl-logo').content;
+  document.getElementById('topbar-logo').appendChild(logo.cloneNode(true));
+  const big = logo.cloneNode(true); big.firstElementChild.setAttribute('class', 'login-logo');
+  document.getElementById('login-logo').appendChild(big);
+  if (window.Chart) { Chart.defaults.font.family = 'Manrope, system-ui, sans-serif'; Chart.defaults.color = '#5E7378'; }
+  loadSession();
+  if (!session) { show('login'); return; }
+  try { await start(); } catch { show('login'); }
+})();
+</script>
+</body>
+</html>
