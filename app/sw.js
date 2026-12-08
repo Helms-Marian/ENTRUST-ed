@@ -2,7 +2,7 @@
 // Strategie: immer zuerst das Netz (damit Updates sofort ankommen),
 // nur bei fehlender Verbindung die zwischengespeicherte Fassung.
 // Daten (Supabase) werden nie zwischengespeichert.
-const CACHE = 'entrusted-app-v1';
+const CACHE = 'entrusted-app-v2';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './jsqr.js'];
 
 self.addEventListener('install', e => {
