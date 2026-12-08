@@ -31,6 +31,7 @@
   html, body { height: 100%; }
   body { font-family: var(--font); font-size: 16px; background: var(--surface); color: var(--dark); }
   button { font-family: inherit; }
+  a { color: var(--primary); font-weight: 700; }
   [hidden] { display: none !important; }
 
   /* ── Kopfzeile ── */
@@ -151,6 +152,31 @@
   .hist-meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .hist-meta .thema { font-weight: 800; color: var(--text); font-size: 16px; }
 
+  /* ── Coach ── */
+  .tile-coach { background: var(--dark); color: #fff; }
+  .tile-coach .ico { background: rgba(245,158,11,.18); }
+  .role-tag { display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: 12px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
+  .badge-coach { background: var(--primary-soft); color: var(--primary-dark); }
+  .training-chip { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 5px solid var(--accent); padding: 12px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+  .training-chip .tx { flex: 1; font-size: 14px; line-height: 1.35; }
+  .training-chip b { color: var(--text); }
+  input[type=search] { width: 100%; font: inherit; font-size: 17px; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--dark); -webkit-appearance: none; appearance: none; min-height: 50px; margin-bottom: 14px; }
+  .people { display: grid; gap: 10px; }
+  .person { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 14px 16px; cursor: pointer; font: inherit; color: var(--dark); }
+  .person:active { transform: scale(.99); }
+  .avatar { flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .person .n { font-weight: 800; font-size: 16px; display: block; }
+  .person .s { font-size: 13px; color: var(--muted); font-weight: 600; display: block; margin-top: 2px; }
+  .person .chev { margin-left: auto; color: var(--muted); flex: 0 0 auto; }
+  .done-mark { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #E7F4DA; color: #3d7a0a; font-size: 12px; font-weight: 800; }
+  .pcard { border-left: 5px solid var(--accent); }
+  .pcard .pname { font-size: 21px; font-weight: 800; color: var(--text); margin-top: 6px; }
+  .epa-self { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  .note-toggle { border: none; background: none; color: var(--primary); font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 0 0; }
+  textarea { width: 100%; font: inherit; font-size: 15px; line-height: 1.4; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--dark); min-height: 70px; resize: vertical; margin-top: 8px; -webkit-appearance: none; }
+  textarea:focus, input[type=search]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
   #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--dark); color: #fff;
            padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
   #toast.show { opacity: 1; }
@@ -169,7 +195,7 @@
 </template>
 
 <header class="topbar" id="topbar" hidden>
-  <button class="icon-btn" id="btn-back" hidden onclick="go('start')" aria-label="Zurück">
+  <button class="icon-btn" id="btn-back" hidden onclick="go(current === 'cform' || current === 'cdone' ? 'coach' : 'start')" aria-label="Zurück">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
   </button>
   <span id="topbar-logo"></span>
@@ -280,13 +306,19 @@
         <span class="ico">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="13" width="4" height="4" rx=".5"/><path d="M13 7h4v2M7 15v2h2"/></svg>
         </span>
-        <span><span class="t1">QR-Code scannen</span><span class="t2">Einschätzung vor oder nach dem Training abgeben</span></span>
+        <span><span class="t1">QR-Code scannen</span><span class="t2" id="scan-sub">Einschätzung vor oder nach dem Training abgeben</span></span>
       </button>
       <button class="tile tile-me" onclick="go('bereich')">
         <span class="ico">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         </span>
         <span><span class="t1">Mein Bereich</span><span class="t2">Meine Einschätzungen im Überblick</span></span>
+      </button>
+      <button class="tile tile-coach" id="tile-coach" hidden onclick="coachTraining = null; go('coach')">
+        <span class="ico">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 11l2 2 4-4"/></svg>
+        </span>
+        <span><span class="t1">Teilnehmende einschätzen</span><span class="t2">Person auswählen und EPA mit Zutrauenslevel bewerten</span></span>
       </button>
     </div>
   </section>
@@ -337,6 +369,59 @@
     <button class="btn btn-primary" onclick="go('start')">Zum Start</button>
   </section>
 
+  <!-- Coach: Teilnehmende -->
+  <section class="view" id="v-coach" hidden>
+    <h1 style="margin:6px 2px 14px">Teilnehmende einschätzen</h1>
+    <div class="training-chip" id="c-train" hidden>
+      <div class="tx" id="c-train-tx"></div>
+      <button class="epa-clear" onclick="coachTraining = null; renderCoach()">Entfernen</button>
+    </div>
+    <input type="search" id="c-search" placeholder="Name suchen …" oninput="renderPeople()" autocomplete="off">
+    <div id="c-people"><div class="spinner"></div></div>
+  </section>
+
+  <!-- Coach: Bewerten -->
+  <section class="view" id="v-cform" hidden>
+    <div class="card pcard">
+      <span class="badge badge-coach">COACH-EINSCHÄTZUNG</span>
+      <div class="pname" id="cf-name"></div>
+      <dl class="kv"><dt>Berufsjahre</dt><dd id="cf-berufsj"></dd><dt>Coach</dt><dd id="cf-coach"></dd></dl>
+    </div>
+    <div class="card">
+      <label class="fl" for="cf-thema" style="margin-top:0">Training / Thema</label>
+      <input type="text" id="cf-thema" list="cf-themen" autocomplete="off" placeholder="z. B. Reanimation Erwachsene" oninput="updateSelfHints()">
+      <datalist id="cf-themen"></datalist>
+      <label class="fl" for="cf-datum">Datum</label>
+      <input type="date" id="cf-datum" oninput="updateSelfHints()">
+    </div>
+    <details class="legend">
+      <summary>Was bedeuten die Stufen 1 – 5?</summary>
+      <ol class="legend-list2"></ol>
+    </details>
+    <p class="muted" style="margin:0 2px 12px">Bewerten Sie nur die EPA, die Sie im Training beobachtet haben. Die übrigen bleiben leer.</p>
+    <div id="cf-epas"></div>
+    <div class="card">
+      <label class="fl" for="cf-allg" style="margin-top:0">Gesamteindruck (optional)</label>
+      <textarea id="cf-allg" placeholder="Besondere Beobachtungen, Empfehlungen …"></textarea>
+    </div>
+    <div class="sticky-save">
+      <button class="btn btn-primary" id="cf-save" onclick="saveCoach()">Einschätzung speichern</button>
+      <div id="cf-msg" class="msg error" hidden></div>
+    </div>
+  </section>
+
+  <!-- Coach: Gespeichert -->
+  <section class="view" id="v-cdone" hidden>
+    <div class="card done">
+      <div class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 style="margin-bottom:6px">Gespeichert</h2>
+      <p class="muted" id="cdone-text"></p>
+    </div>
+    <button class="btn btn-primary" onclick="go('coach')">Nächste Person einschätzen</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-ghost" onclick="go('start')">Zum Start</button>
+  </section>
+
   <!-- Mein Bereich -->
   <section class="view" id="v-bereich" hidden>
     <div class="card">
@@ -349,7 +434,7 @@
     </div>
     <h2 style="margin:22px 2px 10px">Meine Einschätzungen</h2>
     <div id="me-list"><div class="spinner" style="margin:30px auto"></div></div>
-    <p class="muted" style="margin:6px 2px 22px">Die Einschätzungen der Coaches werden hier zu einem späteren Zeitpunkt ergänzt.</p>
+    <p class="muted" style="margin:6px 2px 22px">Ausführliche Auswertungen mit Notizen der Coaches und Vergleichen finden Sie auf <a href="../">der Website</a>.</p>
     <button class="btn btn-ghost" onclick="logout()">Abmelden</button>
   </section>
 </main>
@@ -512,8 +597,22 @@ async function afterLogin() {
     openRegister('profil', true);
     return;
   }
-  document.getElementById('hello-name').textContent = 'Hallo, ' + firstName(profile.name);
-  go(pendingTraining() ? 'form' : 'start', true);
+  applyRole();
+  routeAfterLogin();
+}
+
+// Coach/Admin: zusätzliche Kachel, QR-Scan führt zur Coach-Einschätzung
+function isCoach() { return !!profile && ['coach', 'admin'].includes(profile.rolle); }
+function applyRole() {
+  const coach = isCoach();
+  document.getElementById('hello-name').innerHTML = 'Hallo, ' + esc(firstName(profile.name)) + (coach ? `<span class="role-tag">${profile.rolle === 'admin' ? 'ADMIN' : 'COACH'}</span>` : '');
+  document.getElementById('tile-coach').hidden = !coach;
+  document.getElementById('scan-sub').textContent = coach ? 'Training erfassen und Teilnehmende einschätzen' : 'Einschätzung vor oder nach dem Training abgeben';
+}
+function routeAfterLogin() {
+  const t = pendingTraining();
+  if (t && isCoach()) { clearPendingTraining(); coachTraining = t; go('coach', true); return; }
+  go(t ? 'form' : 'start', true);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -617,8 +716,8 @@ async function doRegister() {
     });
     try { localStorage.removeItem(DRAFT_KEY); } catch {}
     document.getElementById('register-form').reset();
-    document.getElementById('hello-name').textContent = 'Hallo, ' + firstName(profile.name);
-    go(pendingTraining() ? 'form' : 'start', true);
+    applyRole();
+    routeAfterLogin();
     toast('Willkommen bei ENTRUST!ed');
   } catch (e) {
     let t = e.message || '';
@@ -741,6 +840,7 @@ async function logout() {
     if (session) await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token } });
   } catch {}
   clearSession();
+  people = null; activePerson = null; coachTraining = null; lastSaved = null;
   go('login', true);
 }
 
@@ -767,7 +867,8 @@ function clearPendingTraining() { try { sessionStorage.removeItem(PENDING_KEY); 
 // ═════════════════════════════════════════════════════════════════════════════
 // NAVIGATION
 // ═════════════════════════════════════════════════════════════════════════════
-const VIEWS = ['loading', 'login', 'register', 'forgot', 'newpw', 'start', 'scan', 'form', 'done', 'bereich'];
+const VIEWS = ['loading', 'login', 'register', 'forgot', 'newpw', 'start', 'scan', 'form', 'done', 'bereich', 'coach', 'cform', 'cdone'];
+const COACH_VIEWS = ['coach', 'cform', 'cdone'];
 const PUBLIC_VIEWS = ['loading', 'login', 'register', 'forgot', 'newpw'];
 let current = 'loading';
 
@@ -779,6 +880,9 @@ function guard(view) {
   if (!pub && !profile) return 'register';
   if (view === 'newpw' && !session) return 'login';
   if (view === 'form' && !pendingTraining()) return 'start';
+  if (COACH_VIEWS.includes(view) && !isCoach()) return 'start';
+  if (view === 'cform' && !activePerson) return 'coach';
+  if (view === 'cdone' && !lastSaved) return 'coach';
   return view;
 }
 
@@ -800,6 +904,8 @@ function render(view) {
   if (view === 'scan') startScan();
   if (view === 'form') renderForm();
   if (view === 'bereich') renderBereich();
+  if (view === 'coach') renderCoach();
+  if (view === 'cform') renderCoachForm();
 }
 
 window.addEventListener('popstate', () => {
@@ -881,6 +987,7 @@ async function scanLoop() {
     const t = parseTraining(text);
     if (t) {
       if (navigator.vibrate) navigator.vibrate(60);
+      if (isCoach()) { coachTraining = t; go('coach', true); return; }
       setPendingTraining(t);
       go('form', true);
       return;
@@ -1028,24 +1135,206 @@ async function renderBereich() {
   const groups = new Map();
   rows.forEach(r => {
     const key = r.datum + '|' + r.thema;
-    if (!groups.has(key)) groups.set(key, { datum: r.datum, thema: r.thema, vor: null, nach: null });
+    if (!groups.has(key)) groups.set(key, { datum: r.datum, thema: r.thema, vor: null, nach: null, coach: null });
     const g = groups.get(key);
     const lv = typeof r.levels === 'string' ? JSON.parse(r.levels) : (r.levels || {});
     if (r.typ === 'vor' && !g.vor) g.vor = lv;
     if (r.typ === 'nach' && !g.nach) g.nach = lv;
+    if (r.typ === 'coach' && !g.coach) g.coach = lv;
   });
   const pill = l => l ? `<span class="pill" style="background:${LEVEL_COLORS[l]}">${l}</span>` : '<span class="pill none">–</span>';
   list.innerHTML = [...groups.values()].map(g => {
-    const used = EPAS.filter(e => (g.vor && g.vor[e.nr]) || (g.nach && g.nach[e.nr]));
+    const used = EPAS.filter(e => (g.vor && g.vor[e.nr]) || (g.nach && g.nach[e.nr]) || (g.coach && g.coach[e.nr]));
     return `<div class="card">
       <div class="hist-meta"><span class="thema">${esc(g.thema)}</span><span class="muted">${formatDate(g.datum)}</span></div>
       <table class="hist-table">
-        <thead><tr><th>EPA</th><th>Vor</th><th>Nach</th></tr></thead>
-        <tbody>${used.map(e => `<tr><td>${e.nr} · ${esc(e.name)}</td><td>${pill(g.vor && g.vor[e.nr])}</td><td>${pill(g.nach && g.nach[e.nr])}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>EPA</th><th>Vor</th><th>Nach</th><th>Coach</th></tr></thead>
+        <tbody>${used.map(e => `<tr><td>${e.nr} · ${esc(e.name)}</td><td>${pill(g.vor && g.vor[e.nr])}</td><td>${pill(g.nach && g.nach[e.nr])}</td><td>${pill(g.coach && g.coach[e.nr])}</td></tr>`).join('')}</tbody>
       </table>
     </div>`;
   }).join('');
 }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// COACH: TEILNEHMENDE EINSCHÄTZEN
+// Benötigt in Supabase: supabase-coach.sql (Coach darf Profile lesen und
+// Coach-Einschätzungen für andere Konten anlegen).
+// ═════════════════════════════════════════════════════════════════════════════
+let people = null;          // aktive Teilnehmende
+let peopleStats = {};       // user_id → { last, coachKeys:Set("datum|thema") }
+let activePerson = null;
+let coachTraining = null;   // { thema, datum, typ } aus dem QR-Code (optional)
+let personEntries = [];
+let lastSaved = null;
+
+async function renderCoach() {
+  const chip = document.getElementById('c-train');
+  chip.hidden = !coachTraining;
+  if (coachTraining) document.getElementById('c-train-tx').innerHTML = `Training: <b>${esc(coachTraining.thema)}</b><br>${formatDate(coachTraining.datum)}`;
+  const box = document.getElementById('c-people');
+  if (!people) box.innerHTML = '<div class="spinner"></div>';
+  try {
+    let rows;
+    try { rows = await api('profiles?select=id,name,geburt,berufsj,rolle,aktiv&rolle=eq.teilnehmer&aktiv=is.true&order=name'); }
+    catch (e) { if (/aktiv/.test(e.message)) rows = await api('profiles?select=id,name,geburt,berufsj,rolle&rolle=eq.teilnehmer&order=name'); else throw e; }
+    people = rows || [];
+    peopleStats = {};
+    try {
+      const ents = await api('entries?select=user_id,typ,datum,thema&user_id=not.is.null');
+      (ents || []).forEach(r => {
+        const s = peopleStats[r.user_id] || (peopleStats[r.user_id] = { last: null, coachKeys: new Set(), selfKeys: new Set() });
+        const k = String(r.datum).slice(0, 10) + '|' + r.thema;
+        (r.typ === 'coach' ? s.coachKeys : s.selfKeys).add(k);
+        if (!s.last || r.datum > s.last) s.last = r.datum;
+      });
+    } catch {}
+  } catch (e) {
+    if (e instanceof AuthError) { go('login'); return; }
+    box.innerHTML = `<div class="msg error">Teilnehmende konnten nicht geladen werden: ${esc(e.message)}</div>`;
+    return;
+  }
+  renderPeople();
+}
+
+function renderPeople() {
+  const box = document.getElementById('c-people');
+  if (!people) return;
+  if (!people.length) {
+    box.innerHTML = '<div class="card muted" style="text-align:center">Keine aktiven Teilnehmenden gefunden. Falls schon Konten existieren, fehlt vermutlich noch das SQL-Skript „supabase-coach.sql“.</div>';
+    return;
+  }
+  const q = document.getElementById('c-search').value.trim().toLowerCase();
+  const tk = coachTraining ? coachTraining.datum + '|' + coachTraining.thema : null;
+  let list = people.filter(p => !q || p.name.toLowerCase().includes(q));
+  // Beim Training aus dem QR-Code: Personen mit Selbsteinschätzung zu diesem Training zuerst
+  if (tk) list = [...list].sort((a, b) => (+!!(peopleStats[b.id] && peopleStats[b.id].selfKeys.has(tk))) - (+!!(peopleStats[a.id] && peopleStats[a.id].selfKeys.has(tk))));
+  if (!list.length) { box.innerHTML = '<div class="card muted" style="text-align:center">Kein Treffer.</div>'; return; }
+  box.innerHTML = '<div class="people">' + list.map(p => {
+    const s = peopleStats[p.id];
+    const ini = String(p.name).split(',').map(x => x.trim()[0] || '').reverse().join('').toUpperCase();
+    let sub;
+    if (tk) sub = s && s.selfKeys.has(tk) ? 'hat sich zu diesem Training eingeschätzt' : 'keine Selbsteinschätzung zu diesem Training';
+    else sub = [p.berufsj != null ? p.berufsj + ' Berufsjahre' : null, s && s.last ? 'zuletzt ' + formatDate(s.last) : 'noch keine Einschätzung'].filter(Boolean).join(' · ');
+    const done = tk && s && s.coachKeys.has(tk);
+    return `<button class="person" onclick="openPerson('${esc(p.id)}')">
+      <span class="avatar">${esc(ini)}</span>
+      <span><span class="n">${esc(p.name)}${done ? '<span class="done-mark">✓ eingeschätzt</span>' : ''}</span><span class="s">${esc(sub)}</span></span>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>`;
+  }).join('') + '</div>';
+}
+
+function openPerson(id) {
+  activePerson = people.find(p => p.id === id) || null;
+  if (activePerson) go('cform');
+}
+
+async function renderCoachForm() {
+  const p = activePerson;
+  document.getElementById('cf-name').textContent = p.name;
+  document.getElementById('cf-berufsj').textContent = p.berufsj ?? '–';
+  document.getElementById('cf-coach').textContent = profile.name;
+  document.getElementById('cf-thema').value = coachTraining ? coachTraining.thema : '';
+  document.getElementById('cf-datum').value = coachTraining ? coachTraining.datum : todayIso();
+  document.getElementById('cf-allg').value = '';
+  document.getElementById('cf-msg').hidden = true;
+  document.getElementById('cf-save').disabled = false;
+  document.querySelector('.legend-list2').innerHTML = Object.entries(LEVELS)
+    .map(([l, txt]) => `<li><span class="dot" style="background:${LEVEL_COLORS[l]}">${l}</span>${esc(txt)}</li>`).join('');
+  document.getElementById('cf-epas').innerHTML = EPAS.map(epa => `
+    <div class="card epa">
+      <div class="epa-head">
+        <span class="epa-nr">EPA ${epa.nr}</span>
+        <span class="epa-name">${esc(epa.name)}<div class="epa-self" id="cself-${epa.nr}"></div></span>
+        <button class="epa-clear" onclick="clearCoachEpa(${epa.nr})" hidden id="cclr-${epa.nr}">Leeren</button>
+      </div>
+      <div class="levels" role="radiogroup" aria-label="EPA ${epa.nr}">
+        ${[1, 2, 3, 4, 5].map(l => `
+          <input type="radio" name="cepa${epa.nr}" id="c${epa.nr}l${l}" value="${l}" onchange="onCoachLevel(${epa.nr}, ${l})">
+          <label for="c${epa.nr}l${l}" title="${esc(LEVELS[l])}">${l}</label>`).join('')}
+      </div>
+      <div class="level-text" id="clt-${epa.nr}"></div>
+      <button class="note-toggle" id="cnt-${epa.nr}" onclick="openCoachNote(${epa.nr})">+ Notiz</button>
+      <textarea id="cnote-${epa.nr}" hidden placeholder="Beobachtung zu EPA ${epa.nr} …"></textarea>
+    </div>`).join('');
+
+  personEntries = [];
+  try {
+    const rows = await api(`entries?select=datum,thema,typ,levels&user_id=eq.${p.id}&order=datum.desc,ts.desc`);
+    personEntries = (rows || []).map(r => ({ ...r, datum: String(r.datum).slice(0, 10), levels: typeof r.levels === 'string' ? JSON.parse(r.levels) : (r.levels || {}) }));
+  } catch (e) { if (e instanceof AuthError) { go('login'); return; } }
+  const themen = [...new Set(personEntries.map(e => e.thema).filter(Boolean))];
+  document.getElementById('cf-themen').innerHTML = themen.map(t => `<option value="${esc(t)}">`).join('');
+  if (!coachTraining) {
+    const latest = personEntries.find(e => e.typ !== 'coach');
+    if (latest) { document.getElementById('cf-thema').value = latest.thema; document.getElementById('cf-datum').value = latest.datum; }
+  }
+  updateSelfHints();
+}
+
+// Zeigt bei jeder EPA die Selbsteinschätzung der Person zum gleichen Training
+function updateSelfHints() {
+  const thema = document.getElementById('cf-thema').value.trim(), datum = document.getElementById('cf-datum').value;
+  const same = personEntries.filter(e => e.typ !== 'coach' && e.thema === thema && e.datum === datum);
+  const vor = same.find(e => e.typ === 'vor'), nach = same.find(e => e.typ === 'nach');
+  EPAS.forEach(ep => {
+    const parts = [];
+    if (vor && vor.levels[ep.nr]) parts.push('vor ' + vor.levels[ep.nr]);
+    if (nach && nach.levels[ep.nr]) parts.push('nach ' + nach.levels[ep.nr]);
+    const el = document.getElementById('cself-' + ep.nr);
+    if (el) el.textContent = parts.length ? 'Selbsteinschätzung: ' + parts.join(' · ') : '';
+  });
+}
+function onCoachLevel(nr, l) { document.getElementById('clt-' + nr).textContent = l + ' – ' + LEVELS[l]; document.getElementById('cclr-' + nr).hidden = false; }
+function clearCoachEpa(nr) {
+  document.querySelectorAll(`input[name="cepa${nr}"]`).forEach(r => r.checked = false);
+  document.getElementById('clt-' + nr).textContent = ''; document.getElementById('cclr-' + nr).hidden = true;
+}
+function openCoachNote(nr) { document.getElementById('cnt-' + nr).hidden = true; const t = document.getElementById('cnote-' + nr); t.hidden = false; t.focus(); }
+
+async function saveCoach() {
+  const p = activePerson, msg = document.getElementById('cf-msg'), btn = document.getElementById('cf-save');
+  msg.hidden = true;
+  const thema = document.getElementById('cf-thema').value.trim(), datum = document.getElementById('cf-datum').value;
+  if (!thema) { showMsg(msg, 'Bitte geben Sie das Training bzw. Thema an.'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) { showMsg(msg, 'Bitte geben Sie ein gültiges Datum an.'); return; }
+  const levels = {}, notes = {};
+  EPAS.forEach(ep => {
+    const s = document.querySelector(`input[name="cepa${ep.nr}"]:checked`);
+    if (s) levels[ep.nr] = parseInt(s.value, 10);
+    const n = document.getElementById('cnote-' + ep.nr).value.trim();
+    if (n) notes[ep.nr] = n;
+  });
+  if (!Object.keys(levels).length) { showMsg(msg, 'Bitte bewerten Sie mindestens eine EPA.'); return; }
+  btn.disabled = true; btn.textContent = 'Wird gespeichert …';
+  try {
+    await api('entries', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        user_id: p.id, coach_id: session.user.id, name: p.name, geburt: p.geburt || null, berufsj: p.berufsj || 0,
+        datum, thema: thema.slice(0, 200), typ: 'coach', levels, notes, coach: profile.name,
+        allg_note: document.getElementById('cf-allg').value.trim() || null, ts: Date.now(),
+      }),
+    });
+    const s = peopleStats[p.id] || (peopleStats[p.id] = { last: null, coachKeys: new Set(), selfKeys: new Set() });
+    s.coachKeys.add(datum + '|' + thema); if (!s.last || datum > s.last) s.last = datum;
+    // Training für die nächste Person merken
+    coachTraining = { thema, datum, typ: coachTraining ? coachTraining.typ : 'nach' };
+    lastSaved = true;
+    document.getElementById('cdone-text').textContent = `Die Einschätzung für ${firstName(p.name)} ${p.name.split(',')[0].trim()} zum Training „${thema}“ ist gespeichert.`;
+    go('cdone', true);
+  } catch (e) {
+    if (e instanceof AuthError) { go('login'); return; }
+    let t = e.message || '';
+    if (/row-level security|permission/i.test(t)) t = 'Keine Berechtigung zum Speichern. Ist das Konto als Coach freigeschaltet und das SQL-Skript „supabase-coach.sql“ ausgeführt?';
+    else if (/coach_id/.test(t)) t = 'Die Datenbank ist noch nicht vorbereitet. Bitte das SQL-Skript „supabase-coach.sql“ ausführen.';
+    else if (/fetch|network/i.test(t)) t = 'Keine Verbindung. Ihre Eingaben bleiben erhalten – bitte gleich noch einmal versuchen.';
+    showMsg(msg, t);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Einschätzung speichern';
+  }
+}
+function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HILFSFUNKTIONEN
